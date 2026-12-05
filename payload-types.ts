@@ -193,6 +193,8 @@ export interface Media {
    * Describe the image for screen readers and slow connections.
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -225,6 +227,8 @@ export interface Icon {
    * Describe the icon for screen readers.
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -248,6 +252,8 @@ export interface Document {
    * Made automatically from the first page when a PDF is uploaded. Replace it to use a different picture.
    */
   preview?: (number | null) | Media;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -266,6 +272,8 @@ export interface Document {
  */
 export interface Video {
   id: number;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -982,6 +990,8 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1014,6 +1024,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface IconsSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1033,6 +1045,8 @@ export interface IconsSelect<T extends boolean = true> {
 export interface DocumentsSelect<T extends boolean = true> {
   documentType?: T;
   preview?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1050,6 +1064,8 @@ export interface DocumentsSelect<T extends boolean = true> {
  * via the `definition` "videos_select".
  */
 export interface VideosSelect<T extends boolean = true> {
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

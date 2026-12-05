@@ -12,6 +12,7 @@ import * as migration_20261114_213925_donate_color from './20261114_213925_donat
 import * as migration_20261121_194459 from './20261121_194459';
 import * as migration_20261121_195605_footer_design from './20261121_195605_footer_design';
 import * as migration_20261121_205557_add_technologies from './20261121_205557_add_technologies';
+import * as migration_20261205_181550_add_storage_prefix from './20261205_181550_add_storage_prefix';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261121_205557_add_technologies.up,
     down: migration_20261121_205557_add_technologies.down,
-    name: '20261121_205557_add_technologies'
+    name: '20261121_205557_add_technologies',
+  },
+  {
+    up: migration_20261205_181550_add_storage_prefix.up,
+    down: migration_20261205_181550_add_storage_prefix.down,
+    name: '20261205_181550_add_storage_prefix'
   },
 ];
