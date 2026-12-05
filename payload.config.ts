@@ -3,6 +3,7 @@ import { searchPlugin } from '@payloadcms/plugin-search'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import fs from 'fs'
 import net from 'net'
 import path from 'path'
@@ -116,6 +117,15 @@ export default buildConfig({
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
         },
       },
+    }),
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: {
+        media: { prefix: 'media' },
+        documents: { prefix: 'documents' },
+      },
+      token: process.env.BLOB_READ_WRITE_TOKEN || '',
+      clientUploads: true, // avoids Vercel's 4.5 MB upload limit
     }),
   ],
 })
