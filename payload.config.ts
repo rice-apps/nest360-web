@@ -123,6 +123,8 @@ export default buildConfig({
       collections: {
         media: { prefix: 'media' },
         documents: { prefix: 'documents' },
+        icons: { prefix: 'icons' },
+        videos: { prefix: 'videos' },
       },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
       clientUploads: true, // avoids Vercel's 4.5 MB upload limit
