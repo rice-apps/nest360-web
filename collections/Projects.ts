@@ -1,6 +1,7 @@
 import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
 
+import { AUDIENCE_OPTIONS } from '../fields/audience'
 import { resourceGroupsField, slugField } from '../fields/resourceGroups'
 import { adminGroups } from '../lib/adminGroups'
 import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
@@ -48,13 +49,7 @@ export const Projects: CollectionConfig = {
       type: 'select',
       label: 'Audience',
       required: true,
-      options: [
-        { label: 'Healthcare professionals & BMETs', value: 'healthcare' },
-        { label: 'Innovators & manufacturers', value: 'innovators' },
-        { label: 'Implementors', value: 'implementors' },
-        { label: 'Families', value: 'families' },
-        { label: 'Dashboards', value: 'dashboards' },
-      ],
+      options: [...AUDIENCE_OPTIONS, { label: 'Dashboards', value: 'dashboards' }],
       admin: {
         position: 'sidebar',
         description: 'Shown as a label on this page’s card in the resource library.',

@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { Articles } from './Articles'
 import { Authors } from './Authors'
+import { ContentTypes } from './ContentTypes'
 import { Documents } from './Documents'
 import { Icons } from './Icons'
 import { Media } from './Media'
@@ -17,7 +18,7 @@ import { Videos } from './Videos'
 // (scripts/migration/local-config.ts). Payload checks joins and relationships across collections when it
 // starts, so a config that leaves one out fails to load: add new collections here, not to one config only.
 export const collections: CollectionConfig[] = [
-  // In sidebar order (lib/adminGroups.ts): Content, Files, Tags & Authors, Admin
+  // In sidebar order (lib/adminGroups.ts): Content, Files, Tags & Authors (content types too), Admin
   Articles,
   Resources,
   Projects,
@@ -27,6 +28,7 @@ export const collections: CollectionConfig[] = [
   Documents,
   Videos,
   Icons,
+  ContentTypes,
   Tags,
   Authors,
   Users,

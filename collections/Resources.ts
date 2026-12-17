@@ -2,6 +2,7 @@ import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig, FieldHook } from 'payload'
 
 import { publishedOrLoggedIn } from '../lib/preview'
+import { audienceField } from '../fields/audience'
 import { tidySlug } from '../fields/slug'
 import { adminGroups } from '../lib/adminGroups'
 
@@ -39,7 +40,7 @@ export const Resources: CollectionConfig = {
     group: adminGroups.content,
     listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
-    defaultColumns: ['title', 'resourceType', 'language', 'updatedAt'],
+    defaultColumns: ['title', 'contentType', 'resourceType', 'language', 'updatedAt'],
     description: 'Individual searchable documents, videos, links, and publications.',
   },
   // Staff see drafts and published resources; the public only sees published ones
@@ -159,6 +160,18 @@ export const Resources: CollectionConfig = {
         { label: 'Swahili', value: 'sw' },
       ],
     },
+    {
+      name: 'contentType',
+      type: 'relationship',
+      relationTo: 'content-types',
+      label: 'Content type',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'What kind of resource it is, e.g. "Job Aids". The resource library filters by it.',
+      },
+    },
+    audienceField,
     {
       name: 'tags',
       type: 'relationship',

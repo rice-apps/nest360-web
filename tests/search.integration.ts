@@ -1,7 +1,7 @@
 // Checks what the site search (lib/data/search.ts) returns, using a throwaway database with a few sample
 // resources. It tests results only (which resources come back), not how the search works inside.
 //
-//   npm run test:search        (see docs/testing-search.md)
+//   npm run test:search        (see docs/runbook.md)
 //
 // search() opens the database with getPayload(). getPayload() reuses the first database a program opens, so
 // opening the throwaway database below first makes search() use it. The real local.db, DATABASE_URL and S3
@@ -19,41 +19,29 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig, getPayload } from 'payload'
 import sharp from 'sharp'
 
-import { Articles } from '../collections/Articles'
-import { Authors } from '../collections/Authors'
-import { Documents } from '../collections/Documents'
-import { Media } from '../collections/Media'
-import { Projects } from '../collections/Projects'
-import { Resources } from '../collections/Resources'
-import { Tags } from '../collections/Tags'
-import { Technologies } from '../collections/Technologies'
-import { Users } from '../collections/Users'
+import { collections } from '../collections'
 import { search } from '../lib/data/search'
 import { searchPluginConfig } from '../lib/searchIndex'
 
 const directory = await mkdtemp(path.join(os.tmpdir(), 'nest360-search-test-'))
-const uploadsIn = (folder: string) => (upload: typeof Media.upload) => ({
-  ...(typeof upload === 'object' ? upload : {}),
-  staticDir: path.join(directory, folder),
-})
-
 // The site's own collections and search setup, with a throwaway SQLite database and upload folders
 const config = buildConfig({
   secret: randomBytes(32).toString('hex'),
   db: sqliteAdapter({ client: { url: `file:${path.join(directory, 'test.db')}` } }),
   editor: lexicalEditor(),
   sharp,
-  collections: [
-    Users,
-    Tags,
-    Authors,
-    Resources,
-    Projects,
-    Technologies,
-    Articles,
-    { ...Media, upload: uploadsIn('media')(Media.upload) },
-    { ...Documents, upload: uploadsIn('documents')(Documents.upload) },
-  ],
+  // Every collection (relationships between them must resolve), each upload collection in its own folder
+  collections: collections.map((collection) =>
+    collection.upload
+      ? {
+          ...collection,
+          upload: {
+            ...(typeof collection.upload === 'object' ? collection.upload : {}),
+            staticDir: path.join(directory, collection.slug),
+          },
+        }
+      : collection,
+  ),
   plugins: [searchPlugin(searchPluginConfig)],
   admin: { user: 'users', disable: true },
   typescript: { autoGenerate: false },

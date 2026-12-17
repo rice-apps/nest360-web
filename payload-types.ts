@@ -76,6 +76,7 @@ export interface Config {
     documents: Document;
     videos: Video;
     icons: Icon;
+    'content-types': ContentType;
     tags: Tag;
     authors: Author;
     users: User;
@@ -101,6 +102,7 @@ export interface Config {
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     icons: IconsSelect<false> | IconsSelect<true>;
+    'content-types': ContentTypesSelect<false> | ContentTypesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -352,6 +354,14 @@ export interface Resource {
   thumbnail?: (number | null) | Media;
   language: 'en' | 'fr' | 'pt' | 'sw';
   /**
+   * What kind of resource it is, e.g. "Job Aids". The resource library filters by it.
+   */
+  contentType?: (number | null) | ContentType;
+  /**
+   * Who it’s for. Leave empty if it’s for everyone.
+   */
+  audience?: ('healthcare' | 'innovators' | 'implementors' | 'families')[] | null;
+  /**
    * Add relevant country, subject, and audience tags. Only tags set to be used for files are offered.
    */
   tags?: (number | Tag)[] | null;
@@ -389,6 +399,43 @@ export interface Resource {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Kinds of resource, e.g. Modules, Job Aids, Videos. Drag to set the order pages list them in.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-types".
+ */
+export interface ContentType {
+  id: number;
+  _order?: string | null;
+  title: string;
+  /**
+   * Used in URLs. Filled in from the title if left blank.
+   */
+  slug: string;
+  /**
+   * Shown on resources of this type that have no thumbnail.
+   */
+  icon:
+    | 'document'
+    | 'spreadsheet'
+    | 'slides'
+    | 'video'
+    | 'link'
+    | 'publication'
+    | 'module'
+    | 'job-aid'
+    | 'poster'
+    | 'scenario'
+    | 'guideline'
+    | 'course'
+    | 'form'
+    | 'dashboard'
+    | 'toolkit';
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -915,6 +962,10 @@ export interface PayloadLockedDocument {
         value: number | Icon;
       } | null)
     | ({
+        relationTo: 'content-types';
+        value: number | ContentType;
+      } | null)
+    | ({
         relationTo: 'tags';
         value: number | Tag;
       } | null)
@@ -1019,6 +1070,8 @@ export interface ResourcesSelect<T extends boolean = true> {
   externalUrl?: T;
   thumbnail?: T;
   language?: T;
+  contentType?: T;
+  audience?: T;
   tags?: T;
   authors?: T;
   journalOrPublisher?: T;
@@ -1289,6 +1342,19 @@ export interface IconsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-types_select".
+ */
+export interface ContentTypesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  slug?: T;
+  icon?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
