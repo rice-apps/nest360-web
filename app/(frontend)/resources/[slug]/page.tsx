@@ -101,6 +101,7 @@ export default async function ProjectPage({ params }: PageProps<'/resources/[slu
               alt={topPreview.alt}
               width={topPreview.width ?? 240}
               height={topPreview.height ?? 339}
+              sizes="240px" // shown 240px wide (w-60): without this, phones download the full-size file
               priority
               className="h-auto w-60 shrink-0 self-start rounded border border-gray-200 shadow-sm"
             />

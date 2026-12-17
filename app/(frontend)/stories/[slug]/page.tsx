@@ -148,6 +148,7 @@ export default async function ArticlePage({ params }: PageProps<"/stories/[slug]
                                                 alt={preview.alt}
                                                 width={preview.width ?? 90}
                                                 height={preview.height ?? 127}
+                                                sizes="90px" // without it, phones download the full-size preview
                                                 className="h-auto w-[72px] shrink-0 rounded border border-gray-200 sm:w-[90px]"
                                             />
                                         )}

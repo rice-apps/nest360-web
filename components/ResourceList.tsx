@@ -89,6 +89,8 @@ function ItemRow({ item, previewSize }: { item: Item; previewSize: PreviewSize }
           alt={preview.alt}
           width={preview.width ?? 90}
           height={preview.height ?? 127}
+          // Shown 240px or 90px wide: without sizes, phones download the full-size preview for each one
+          sizes={previewSize === 'large' ? '240px' : '90px'}
           className={`h-auto shrink-0 rounded border border-gray-200 ${previewSize === 'large' ? 'w-60 shadow-sm' : 'w-[90px]'}`}
         />
       )}
@@ -202,6 +204,7 @@ export function ResourceTiles({ items }: { items: Item[] }) {
                   alt=""
                   width={preview.width ?? 300}
                   height={preview.height ?? 400}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" // the grid's column width
                   className="mx-auto h-72 w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-105"
                 />
               ) : (

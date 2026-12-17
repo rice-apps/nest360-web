@@ -164,6 +164,7 @@ function ProductAccordion({ product, open, photoIndex }: { product: Product; ope
               alt={image.alt}
               width={image.width ?? 160}
               height={image.height ?? 160}
+              sizes="160px" // shown 160px square (the lightbox loads the larger one)
               className="h-40 w-40 object-contain"
             />
           </LightboxTrigger>
