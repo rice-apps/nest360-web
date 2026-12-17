@@ -2,7 +2,7 @@
 
 A rebuild of [nest360.org](https://nest360.org) by RiceApps, in partnership with Rice360 and NEST360. Built with Next.js (App Router), TypeScript, Tailwind CSS, and Payload CMS.
 
-This README covers running the site on your own machine. For the design and architecture, see [`NEST360 Web — Design & Architecture Document.md`](./NEST360%20Web%20—%20Design%20%26%20Architecture%20Document.md).
+This README covers running the site on your own machine. Staff accounts, tests, bandwidth and the resource migration are in [`docs/runbook.md`](docs/runbook.md). For the design and architecture, see [`NEST360 Web — Design & Architecture Document.md`](./NEST360%20Web%20—%20Design%20%26%20Architecture%20Document.md).
 
 ---
 
@@ -11,7 +11,7 @@ This README covers running the site on your own machine. For the design and arch
 | Tool | Version | Notes |
 | --- | --- | --- |
 | [Git](https://git-scm.com/) | any recent | |
-| [Node.js](https://nodejs.org/) | `^22.23.4` or `>=24.22.1` | The exact version is pinned in `.nvmrc` |
+| [Node.js](https://nodejs.org/) | `^22.23.5`, `^24.22.3` or `>=26.13.1` | The exact version is pinned in `.nvmrc` |
 | npm | comes with Node | Use npm, not yarn or pnpm. The repo ships a `package-lock.json` |
 | [Docker](https://www.docker.com/) | optional | Only if you want to run Postgres locally |
 
@@ -44,7 +44,11 @@ Then open:
 
 This runs against a private SQLite database on your machine. To work with the same content as the rest of the team, [connect to the shared dev database](#connect-to-the-shared-dev-database-neon).
 
-The first time you open `/admin` on a fresh local database, Payload asks you to create a user. This account only exists in your local database, so use any email and password you like.
+A fresh local database has no users, and the admin has no sign-up screen. Create your local administrator once (it only exists in your local database):
+
+```bash
+STAFF_ADMIN_EMAIL=you@example.org STAFF_ADMIN_NAME=You STAFF_ADMIN_PASSWORD='at-least-12-chars' STAFF_ADMIN_CONFIRM=yes npm run staff:setup-admin
+```
 
 ### Add starter content (optional)
 
@@ -72,9 +76,7 @@ Ask a project lead to send it to you privately. Never post it in a public channe
 
 ### 2. Add it to `.env`
 
-```bash
-cp .env.example .env      # skip if you already have a .env
-```
+Put it in a `.env` file in the project folder (create one if you don't have it):
 
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@ep-example-123456.us-east-2.aws.neon.tech/neondb?sslmode=require
@@ -97,9 +99,9 @@ Check the terminal. If you see `Nothing answers at DATABASE_URL ... using local.
 
 ### 4. Sign in
 
-The shared database already has users, so `/admin` shows a login page instead of the create-user screen. Ask someone with an account to add you under **Users**. Once you have an account, you can set `PAYLOAD_AUTOLOGIN_EMAIL` to your email to skip the login page.
+Ask an administrator to add you under **Users**. Once you have an account, you can set `PAYLOAD_AUTOLOGIN_EMAIL` to your email to skip the login page.
 
-The first request after the database has been idle can take a few seconds while Neon 
+The first request after the database has been idle can take a few seconds while Neon wakes up.
 
 ### Switching back to local SQLite
 
@@ -114,28 +116,24 @@ With no `DATABASE_URL` set, the app uses **SQLite** and keeps everything in the 
 | Path | Contents |
 | --- | --- |
 | `local.db` | the database (users, pages, resources, tags, etc.) |
-| `media/` | uploaded images |
-| `documents/` | uploaded documents |
+| `media/`, `icons/` | uploaded images and icons |
+| `documents/`, `videos/` | uploaded documents and videos |
 
-All three are gitignored.
+All are gitignored.
 
 **To start over:** stop the dev server, delete them, and run `npm run dev` again.
 
 ```bash
-rm -rf local.db media documents
+rm -rf local.db media icons documents videos
 ```
 
-Uploads stay on local disk unless `S3_BUCKET` is set, and dev uses a built-in `PAYLOAD_SECRET` if you don't set one.
+Uploads stay on local disk unless `BLOB_READ_WRITE_TOKEN` or `S3_BUCKET` is set, and dev uses a built-in `PAYLOAD_SECRET` if you don't set one.
 
 ---
 
 ## Environment variables (optional)
 
-Only create a `.env` if you need to change a default:
-
-```bash
-cp .env.example .env      # Windows (cmd): copy .env.example .env
-```
+Only create a `.env` file in the project folder if you need to change a default.
 
 | Variable | Default when unset | What it does |
 | --- | --- | --- |
@@ -143,8 +141,9 @@ cp .env.example .env      # Windows (cmd): copy .env.example .env
 | `DATABASE_SSL` | `false` | Set to `true` **only** for AWS RDS in production. It loads Amazon's CA bundle from `certs/`. Leave `false` for Neon and local Postgres. |
 | `PAYLOAD_SECRET` | built-in dev secret | **Required in production.** Generate with `openssl rand -hex 32`. |
 | `PAYLOAD_AUTOLOGIN_EMAIL` | none | Local dev only. Email of an existing admin user to sign in as automatically, skipping the login page. |
-| `S3_BUCKET` | uploads go to local disk | Set to send uploads to S3. Not used in development yet. Needs the three keys below. |
-| `S3_REGION` | `us-east-1` | |
+| `BLOB_READ_WRITE_TOKEN` | uploads go to local disk | Vercel Blob token. Set it to store uploads in Vercel Blob, as the deployment does. |
+| `S3_BUCKET` | uploads go to local disk | Set to send uploads to S3 instead. Needs the three keys below. |
+| `S3_REGION` | none | |
 | `S3_ACCESS_KEY_ID` | none | |
 | `S3_SECRET_ACCESS_KEY` | none | |
 | `PREVIEW_SECRET` | none | Shared secret for draft previews. Generate with `openssl rand -hex 32`. |
@@ -192,6 +191,9 @@ Later, use `docker start nest360-db` / `docker stop nest360-db`. To wipe it: `do
 | `npm run seed` | Add starting tags (idempotent) |
 | `npm run seed:sample` | Add sample content |
 | `npm run seed:resources` | Add resource library entries |
+| `npm run seed:publications`, `npm run seed:technologies` | Add sample publications or technologies |
+| `npm run staff:setup-admin` | Create or approve an administrator (see [`docs/runbook.md`](docs/runbook.md#staff-accounts)) |
+| `npm run test:*`, `npm run measure:bandwidth`, `npm run migration:*` | Tests, bandwidth report and the resource migration (see [`docs/runbook.md`](docs/runbook.md)) |
 | `npm run generate:types` | Regenerate `payload-types.ts` after changing a collection, global, or field |
 | `npm run generate:importmap` | Regenerate the admin import map after adding admin components or plugins |
 | `npm run payload migrate:create` | Create a database migration for production |

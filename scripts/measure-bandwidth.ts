@@ -17,7 +17,7 @@
 //   3. Slow connections: empty cache, throttled like Chrome DevTools' "Slow 4G", then again like its "3G".
 //      Screenshots at 2 s, 5 s, 10 s and when loading finished show what a visitor sees while waiting.
 //
-// The report (Markdown, JSON and screenshots) goes to bandwidth-reports/<date>/. See docs/bandwidth-testing.md.
+// The report (Markdown, JSON and screenshots) goes to bandwidth-reports/<date>/. See docs/runbook.md.
 // Runs directly with Node (no build step); Node removes the TypeScript types itself.
 
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
@@ -57,7 +57,7 @@ Usage: npm run measure:bandwidth -- [options]
   --desktop             Use a desktop-sized window instead of a phone
   --help                Show this text
 
-Guide: docs/bandwidth-testing.md`;
+Guide: docs/runbook.md`;
 
 // ---------------------------------------------------------------------------------------------------------
 // Types
@@ -353,8 +353,7 @@ async function linksOn(page: Page, pattern: RegExp): Promise<string[]> {
 }
 
 // The first document of a collection and how many there are, from Payload's REST API. Asking the data instead
-// of reading the gallery pages keeps this working when those pages are redesigned (since #32, no page links to
-// projects at all). Projects are public; for articles the API only returns published ones to visitors, and the
+// of reading the gallery pages keeps this working when those pages are redesigned. Projects are public; for articles the API only returns published ones to visitors, and the
 // query asks for published ones explicitly too.
 async function firstFromApi(
   base: string,
@@ -608,7 +607,7 @@ function markdownReport(info: ReportInfo) {
         'request (the Chrome DevTools preset of that name).',
     ),
     '',
-    'How each page was loaded (see docs/bandwidth-testing.md):',
+    'How each page was loaded (see docs/runbook.md):',
     '',
     '1. **First visit:** empty cache, full speed. "Whole page" also counts what loaded while scrolling to the bottom.',
     '2. **Repeat visit:** the same page again, with the cache from the first visit.',
