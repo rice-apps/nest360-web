@@ -1,10 +1,13 @@
 import { APIError, type CollectionConfig } from 'payload'
 
 import { administratorOrSelf, administrators, isAdministrator, isApprovedStaff } from '../lib/staffAccess'
+import { adminGroups } from '../lib/adminGroups'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
+    group: adminGroups.admin,
+    listSearchableFields: ['name', 'email'], // what the list's search box looks in
     useAsTitle: 'email',
     defaultColumns: ['name', 'email', 'role'],
     description: 'Administrators create approved staff accounts. Public registration is disabled.',

@@ -17,16 +17,17 @@ import { Videos } from './Videos'
 // (scripts/migration/local-config.ts). Payload checks joins and relationships across collections when it
 // starts, so a config that leaves one out fails to load: add new collections here, not to one config only.
 export const collections: CollectionConfig[] = [
-  Users,
-  Media,
-  Icons,
-  Documents,
-  Videos,
-  Tags,
+  // In sidebar order (lib/adminGroups.ts): Content, Files, Tags & Authors, Admin
   Articles,
-  Authors,
   Resources,
   Projects,
   Technologies,
   Pages,
+  Media,
+  Documents,
+  Videos,
+  Icons,
+  Tags,
+  Authors,
+  Users,
 ]

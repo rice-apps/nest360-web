@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { resourceGroupsField, slugField } from '../fields/resourceGroups'
 import { staffWrites } from '../lib/staffAccess'
 import { TECHNOLOGY_CATEGORIES } from '../lib/technologyCategories'
+import { adminGroups } from '../lib/adminGroups'
 
 const httpsUrl = (value: unknown) =>
   !value || (typeof value === 'string' && /^https?:\/\//.test(value)) ? true : 'Enter a full web address, starting with https://'
@@ -18,9 +19,10 @@ export const Technologies: CollectionConfig = {
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.content,
+    listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
     defaultColumns: ['title', 'categoryOfCare', 'updatedAt'],
-    group: 'Content',
     description: 'NEST360 Qualified Technologies, shown in the gallery at /technology.',
   },
   // Public can read; only approved staff can create, edit and delete

@@ -4,6 +4,7 @@ import type { CollectionConfig } from 'payload'
 import { pageBlocks } from '../blocks'
 import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
 import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 // URLs that already belong to a fixed route, so a page with one of these slugs would never be shown.
 // Add to this list when adding a new folder under app/(frontend)/ or app/(payload)/.
@@ -18,6 +19,7 @@ export const Pages: CollectionConfig = {
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     preview: previewFor('pages', toPath),

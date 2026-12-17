@@ -1,12 +1,15 @@
 import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
 import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 export const Tags: CollectionConfig = {
   slug: 'tags',
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.tagging,
+    listSearchableFields: ['name', 'slug'], // what the list's search box looks in
     useAsTitle: 'name',
     defaultColumns: ['name', 'usedFor'],
   },

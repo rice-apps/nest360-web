@@ -2,6 +2,7 @@ import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
 
 import { resourceGroupsField, slugField } from '../fields/resourceGroups'
+import { adminGroups } from '../lib/adminGroups'
 
 // One resources/project page, shown at /resources/<slug> (app/(frontend)/resources/[slug]/page.tsx),
 // e.g. /resources/clinical-job-aids.
@@ -13,8 +14,10 @@ export const Projects: CollectionConfig = {
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.content,
+    listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'category', 'updatedAt'],
   },
   // Public can read; creating, editing and deleting require login (Payload's default)
   access: {

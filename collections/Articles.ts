@@ -4,6 +4,7 @@ import type { CollectionConfig } from 'payload'
 
 import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
 import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 const toPath = (slug: string) => `/stories/${slug}`
 
@@ -12,6 +13,7 @@ export const Articles: CollectionConfig = {
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedDate', '_status'],
     preview: previewFor('articles', toPath),

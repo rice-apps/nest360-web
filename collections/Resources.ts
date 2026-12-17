@@ -3,6 +3,7 @@ import type { CollectionConfig, FieldHook } from 'payload'
 
 import { publishedOrLoggedIn } from '../lib/preview'
 import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 type Sibling = { resourceType?: string } | undefined
 
@@ -35,9 +36,10 @@ export const Resources: CollectionConfig = {
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.content,
+    listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
     defaultColumns: ['title', 'resourceType', 'language', 'updatedAt'],
-    group: 'Content',
     description: 'Individual searchable documents, videos, links, and publications.',
   },
   // Staff see drafts and published resources; the public only sees published ones

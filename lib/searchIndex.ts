@@ -4,6 +4,7 @@
 // Each entry stores the text to search (`content`) and links to the document's tags, so a search can match
 // words in the text or a tag's name. lib/data/search.ts runs the searches.
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
+import { adminGroups } from './adminGroups'
 import { approvedStaff, staffWrites } from './staffAccess'
 import type { SearchPluginConfig } from '@payloadcms/plugin-search/types'
 
@@ -25,7 +26,7 @@ export const searchPluginConfig: SearchPluginConfig = {
   searchOverrides: {
     // Entries are rebuilt from the content, so editors may delete them: the Reindex button needs it
     access: { ...staffWrites, delete: approvedStaff, read: () => true },
-    admin: { group: 'Content' },
+    admin: { group: adminGroups.admin },
     fields: ({ defaultFields }) => [
       ...defaultFields,
       {

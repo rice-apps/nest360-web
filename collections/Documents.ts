@@ -4,6 +4,7 @@ import path from 'path'
 import { type CollectionBeforeChangeHook, type CollectionConfig, isolateObjectProperty } from 'payload'
 
 import { renderPdfPreview } from '../lib/pdfPreview'
+import { adminGroups } from '../lib/adminGroups'
 
 const idOf = (value: unknown) => (value && typeof value === 'object' && 'id' in value ? value.id : value)
 
@@ -45,6 +46,9 @@ export const Documents: CollectionConfig = {
   // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
   trash: true,
   admin: {
+    group: adminGroups.files,
+    defaultColumns: ['filename', 'documentType', 'updatedAt'],
+    listSearchableFields: ['filename'], // what the list's search box looks in
     useAsTitle: 'filename',
   },
   // Public can read; creating, editing and deleting require login (Payload's default)
