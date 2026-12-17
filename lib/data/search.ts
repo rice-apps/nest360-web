@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { getPayload, type Where } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 
 export type SearchOptions = {
   // Words to look for in the title, the text, or a tag's name. All words must appear (Payload's `like`).
@@ -11,10 +11,8 @@ export type SearchOptions = {
   limit?: number
 }
 
-// Searches published resources, projects and articles (the index kept by the search plugin, see
-// lib/searchIndex.ts). Each result has its title, slug, summary, kind (doc.relationTo) and tags.
-export async function search({ query = '', tags = [], collections = [], limit = 20 }: SearchOptions = {}) {
-  const payload = await getPayload({ config })
+// The conditions on the search index for these options
+async function searchWhere(payload: Payload, { query = '', tags = [], collections = [] }: SearchOptions): Promise<Where> {
   const words = query.trim()
 
   // Tags are matched by their current name, so renaming a tag needs no re-indexing
@@ -39,10 +37,16 @@ export async function search({ query = '', tags = [], collections = [], limit = 
     // `in` isn't supported on doc.relationTo, so match each kind separately
     conditions.push({ or: collections.map((collection) => ({ 'doc.relationTo': { equals: collection } })) })
   }
+  return { and: conditions }
+}
 
+// Searches published resources, projects and articles (the index kept by the search plugin, see
+// lib/searchIndex.ts). Each result has its title, slug, summary, kind (doc.relationTo) and tags.
+export async function search({ limit = 20, ...options }: SearchOptions = {}) {
+  const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'search',
-    where: { and: conditions },
+    where: await searchWhere(payload, options),
     sort: '-priority',
     limit,
     depth: 1,
@@ -51,4 +55,19 @@ export async function search({ query = '', tags = [], collections = [], limit = 
     populate: { tags: { name: true, slug: true } },
   })
   return docs
+}
+
+// The ids of every document of one kind that matches the words, with no limit. For galleries that filter,
+// sort and paginate the matches themselves (see getResourcePage in lib/data/resources.ts).
+export async function searchIds(query: string, collection: 'resources' | 'projects' | 'articles') {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({
+    collection: 'search',
+    where: await searchWhere(payload, { query, collections: [collection] }),
+    pagination: false,
+    depth: 0,
+    overrideAccess: false,
+    select: { doc: true },
+  })
+  return docs.map(({ doc }) => (typeof doc.value === 'object' ? doc.value.id : doc.value))
 }

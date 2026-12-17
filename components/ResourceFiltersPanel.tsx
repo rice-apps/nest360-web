@@ -6,7 +6,8 @@
 // router.replace (no reload) and keeps the search term and sort.
 
 import { useRouter } from 'next/navigation';
-import React, { useState, useTransition } from 'react';
+import React, { useState } from 'react';
+import { useResourcesTransition } from '@/components/ResourcesTransition';
 import { ResourceFilters } from '@/components/ResourceFilters';
 import {
   NO_FILTERS,
@@ -32,7 +33,8 @@ export function ResourceFiltersPanel({
 
   const router = useRouter();
   const [filters, setFilters] = useState(initial);
-  const [isPending, startTransition] = useTransition();
+  // Shared with the results, which show they're updating; the boxes themselves stay as ticked
+  const [, startTransition] = useResourcesTransition();
 
   function navigate(next: Filters) {
     // Update the boxes straight away; the results follow when the server responds
@@ -49,7 +51,6 @@ export function ResourceFiltersPanel({
       topics={topics}
       selected={{ audiences: filters.audiences, tags: filters.tags, topics: filters.topics }}
       q={filters.query}
-      isPending={isPending}
       onToggle={(group, value) => {
         const current = filters[group];
         navigate({

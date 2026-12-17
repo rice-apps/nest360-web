@@ -4,6 +4,8 @@ import { getPayload } from "payload";
 import { cache } from "react";
 
 import type { Resource } from "@/app/(frontend)/resources/types";
+import { searchIds } from "@/lib/data/search";
+import type { Listed } from "@/lib/resourceFilters";
 import type { Document, Media, Project, Resource as ResourceEntry, Tag } from "@/payload-types";
 
 // depth 3 fills in each group's resources, their files and tags, and each file's preview image,
@@ -59,16 +61,23 @@ export const getProjectBySlug = cache(async (slug: string): Promise<Project | nu
   return docs[0] ?? null;
 });
 
-// Every project for the resource library, newest first. depth 3 fills in each group's resources, their tags
-// and thumbnails, and each file's preview, which the cards need. Like getProjectBySlug, it applies the
-// public's read rules, so unpublished resources don't count toward a card.
-export async function getProjects(): Promise<Project[]> {
+// The curated project pages ("collections", e.g. Clinical Modules) for the /resources gallery, where they're
+// listed with the individual resources (see getResourcePage in lib/data/resources.ts). Projects are few, so
+// every match is loaded, as a card plus the date it sorts by. With a query, only projects whose title,
+// description, group titles or citation match (through the search index).
+// depth 3 fills in each group's resources, their tags and thumbnails, and each file's preview, which the
+// cards need. overrideAccess: false applies the public's read rules, so unpublished resources don't count
+// toward a card.
+export async function getCollections(query: string): Promise<Listed[]> {
   const payload = await getPayload({ config });
+  const ids = query ? await searchIds(query, "projects") : null;
+  if (ids && !ids.length) return [];
+
   const { docs } = await payload.find({
     collection: "projects",
+    where: ids ? { id: { in: ids } } : {},
     depth: 3,
-    limit: 100,
-    sort: "-createdAt",
+    pagination: false,
     overrideAccess: false,
     // Only what projectToResource reads from each linked document, so the page doesn't load every related
     // project, and every resource's "used on" list, in full
@@ -80,7 +89,8 @@ export async function getProjects(): Promise<Project[]> {
       tags: { name: true },
     },
   });
-  return docs;
+
+  return docs.map((project) => ({ resource: projectToResource(project), date: project.createdAt }));
 }
 
 // Relationships are IDs until populated; the queries above use enough depth to populate them

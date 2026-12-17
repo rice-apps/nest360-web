@@ -6,7 +6,9 @@
 // sidebar's filters and the sort) is kept. Same live-search pattern as StorySearchBox on /stories.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useCallback, useEffect, useState, useTransition } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+
+import { useResourcesTransition } from '@/components/ResourcesTransition';
 
 // How long typing must pause before the search is applied
 const SEARCH_DELAY_MS = 300;
@@ -16,7 +18,8 @@ export function ResourceSearchBox({ initialQuery = '' }: { initialQuery?: string
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [value, setValue] = useState(initialQuery);
-  const [isPending, startTransition] = useTransition();
+  // Shared with the results, which show they're updating
+  const [isPending, startTransition] = useResourcesTransition();
   // The search text this box and the URL last agreed on. When the page comes back with the text this box
   // sent, nothing changes, so letters typed in the meantime are kept. When the URL changes some other way
   // (Back button, a shared link), the box takes the new text.
@@ -37,12 +40,13 @@ export function ResourceSearchBox({ initialQuery = '' }: { initialQuery?: string
       const params = new URLSearchParams(searchParams.toString());
       if (term) params.set('q', term);
       else params.delete('q');
+      params.delete('page'); // new results start at page 1
       const query = params.toString();
       startTransition(() => {
         router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
       });
     },
-    [pathname, router, searchParams],
+    [pathname, router, searchParams, startTransition],
   );
 
   // After a pause in typing, put the text in the URL
@@ -60,20 +64,24 @@ export function ResourceSearchBox({ initialQuery = '' }: { initialQuery?: string
   }
 
   return (
-    <form action="/resources" method="GET" onSubmit={onSubmit} className="flex max-w-2xl mx-auto mt-6 gap-2">
+    // Same look as the /publications search box
+    <form action="/resources" method="GET" role="search" onSubmit={onSubmit} className="mx-auto flex max-w-[630px] px-4 pb-8">
+      <label htmlFor="resource-search" className="sr-only">
+        Search resources
+      </label>
       <input
+        id="resource-search"
         type="search"
         name="q"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="Search..."
+        placeholder="Search resources..."
         aria-busy={isPending}
-        className="min-w-0 flex-1 rounded-[10px] border border-gray-200 bg-white px-4 py-3 text-base text-gray-700 placeholder-gray-400 outline-none focus:border-nest-light-blue"
+        className="min-w-0 flex-1 rounded-l-[4px] border border-r-0 border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 outline-none focus:border-nest-accent"
       />
       <button
         type="submit"
-        disabled={isPending}
-        className="rounded-[30px] bg-nest-light-blue px-8 text-base font-semibold text-nest-blue transition-colors hover:bg-nest-accent disabled:opacity-70"
+        className="rounded-r-[4px] bg-nest-accent px-6 text-sm font-semibold text-white transition-colors hover:bg-nest-light-blue disabled:opacity-70"
       >
         {isPending ? 'Searching…' : 'Search'}
       </button>

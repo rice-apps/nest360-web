@@ -473,7 +473,7 @@ export interface Project {
    */
   slug: string;
   /**
-   * The section of the resource library this page’s card appears in.
+   * Shown as a label on this page’s card in the resource library.
    */
   category: 'healthcare' | 'innovators' | 'implementors' | 'families' | 'dashboards';
   /**

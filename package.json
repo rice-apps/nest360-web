@@ -22,7 +22,8 @@
     "test:article-page": "playwright install chromium && payload run tests/article-page.e2e.ts",
     "migration:prepare": "python3 scripts/migration/prepare.py",
     "migration:import": "payload run scripts/migration/run.ts",
-    "test:migration": "python3 -m unittest discover -s tests/migration -p \"test_*.py\" && payload run tests/migration/import.integration.ts"
+    "test:migration": "python3 -m unittest discover -s tests/migration -p \"test_*.py\" && payload run tests/migration/import.integration.ts",
+    "test:resources-gallery": "payload run tests/resources-gallery.integration.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.0.10",

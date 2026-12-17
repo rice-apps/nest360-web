@@ -41,7 +41,7 @@ export const Projects: CollectionConfig = {
       ],
       admin: {
         position: 'sidebar',
-        description: 'The section of the resource library this page’s card appears in.',
+        description: 'Shown as a label on this page’s card in the resource library.',
       },
     },
     {
