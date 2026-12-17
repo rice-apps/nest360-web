@@ -63,6 +63,8 @@ export default buildConfig({
       },
     },
     meta: {
+      // Admin browser tabs read e.g. "Dashboard - NEST360" instead of "Dashboard - Payload"
+      titleSuffix: ' - NEST360',
       // The browser-tab icon, the same one the site uses
       icons: [{ rel: 'icon', type: 'image/png', url: '/nest360-icon.png' }],
     },

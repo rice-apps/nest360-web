@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
@@ -11,6 +12,9 @@ import { PendingResults, ResourcesTransitionProvider } from '@/components/Resour
 import type { Resource } from './types';
 import { getResourcePage } from '@/lib/data/resources';
 import { TOPICS, filtersToQuery, parseFilters } from '@/lib/resourceFilters';
+
+// Browser tab: "Resources - NEST360" (the layout adds the site name)
+export const metadata: Metadata = { title: 'Resources' };
 
 export default async function ResourcesPage({
   searchParams,

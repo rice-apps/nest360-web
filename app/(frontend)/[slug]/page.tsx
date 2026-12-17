@@ -94,5 +94,6 @@ export default async function PageRoute({ params }: Args) {
 export async function generateMetadata({ params }: Args) {
   const { slug } = await params
   const page = await getPage(slug)
-  return { title: page?.title ?? 'NEST360' }
+  // No page: the layout's default title ("NEST360"), rather than "NEST360 - NEST360"
+  return page ? { title: page.title } : {}
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { StoryCard } from "@/components/StoryCard";
@@ -23,6 +24,9 @@ function tagsOf(articles: Article[]) {
     }
     return [...tags.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
+
+// Browser tab: "Stories - NEST360" (the layout adds the site name)
+export const metadata: Metadata = { title: "Stories" };
 
 export default async function StoriesPage({ searchParams }: PageProps<"/stories">) {
     const params = await searchParams;

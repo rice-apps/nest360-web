@@ -1,7 +1,7 @@
 import InteractiveCountryMap from '@/components/InteractiveCountryMap';
 
 export const metadata = {
-  title: 'Interactive Map Preview | NEST360',
+  title: 'Interactive Map Preview', // the layout adds " - NEST360"
   description: 'Standalone preview of the NEST360 interactive country map component.',
 };
 
