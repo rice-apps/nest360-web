@@ -71,6 +71,21 @@ export default buildConfig({
   },
   collections,
   globals: [Header, Footer],
+  // Neither the site nor the admin uses GraphQL (both use the Local and REST APIs), so it is switched off
+  // rather than left as an extra way into the data (https://payloadcms.com/docs/production/preventing-abuse)
+  graphQL: { disable: true },
+  // The admin's login cookie is only accepted from these sites (https://payloadcms.com/docs/authentication/cookies#csrf-attacks).
+  // On Vercel: the production address and this deployment's own addresses (so preview deployments work).
+  // Locally the list is empty, which Payload treats as "no check", so any port or LAN address works.
+  // Not serverURL: Payload would then make upload URLs absolute, which next.config.ts's image patterns don't allow.
+  csrf: process.env.VERCEL
+    ? [
+        'https://nest360-web.vercel.app',
+        ...[process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_URL]
+          .filter(Boolean)
+          .map((host) => `https://${host}`),
+      ]
+    : [],
   editor: lexicalEditor(),
   // Development falls back to a fixed secret so a fresh clone runs without a .env; production must set one
   secret: process.env.PAYLOAD_SECRET || (isProduction ? '' : 'nest360-local-development-only'),
