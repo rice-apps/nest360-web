@@ -1,8 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getPageBySlug as getPage } from '@/lib/data/pages' // published pages only, or the draft in preview
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 export const dynamic = 'force-dynamic'
@@ -29,16 +28,6 @@ const css = `
 @media (max-width: 640px) { .pg-grid { grid-template-columns: 1fr; } .pg-heading { font-size: 1.75rem; } }
 `
 
-async function getPage(slug: string) {
-  const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'pages',
-    where: { slug: { equals: slug } },
-    depth: 1, // populates each country's image
-    limit: 1,
-  })
-  return docs[0]
-}
 
 export default async function PageRoute({ params }: Args) {
   const { slug } = await params
