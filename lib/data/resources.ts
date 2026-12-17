@@ -66,7 +66,9 @@ export async function getResourcePage({ query, tags, topics, sort, page }: Resou
     matching.push({ resourceType: { not_equals: "publication" } });
   }
 
-  const [rows, collections] = await Promise.all([
+  // All at once rather than one after another: each is a round trip to the database. Every tag's name is
+  // loaded (there are only a few dozen) so this doesn't have to wait for the resources to know which.
+  const [rows, collections, allTags] = await Promise.all([
     payload.find({
       collection: "resources",
       where: { and: matching },
@@ -76,16 +78,11 @@ export async function getResourcePage({ query, tags, topics, sort, page }: Resou
       select: { title: true, createdAt: true, tags: true },
     }),
     getCollections(query),
+    payload.find({ collection: "tags", pagination: false, depth: 0, select: { name: true } }),
   ]);
 
   // Tag ids to names, for filtering by the names in the URL and for the sidebar
-  const tagIds = [...new Set(rows.docs.flatMap((doc) => (doc.tags ?? []).map((tag) => (typeof tag === "object" ? tag.id : tag))))];
-  const tagName = new Map(
-    tagIds.length
-      ? (await payload.find({ collection: "tags", where: { id: { in: tagIds } }, pagination: false, depth: 0, select: { name: true } }))
-          .docs.map((tag) => [tag.id, tag.name] as const)
-      : [],
-  );
+  const tagName = new Map(allTags.docs.map((tag) => [tag.id, tag.name] as const));
 
   // Each resource as a stand-in card (title, date, tags), replaced by its full card if it's on this page
   const listed: Listed[] = [
