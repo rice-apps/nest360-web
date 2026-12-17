@@ -32,6 +32,8 @@ const dropRepeatedJoins: FieldHook = ({ value }) => {
 // resource can appear on several pages, and editing it here updates every page that shows it.
 export const Resources: CollectionConfig = {
   slug: 'resources',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'resourceType', 'language', 'updatedAt'],

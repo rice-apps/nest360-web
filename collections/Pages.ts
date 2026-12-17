@@ -15,6 +15,8 @@ const toPath = (slug: string) => `/${slug}`
 // The header and footer come from the Header and Footer globals, so every page shares them.
 export const Pages: CollectionConfig = {
   slug: 'pages',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],

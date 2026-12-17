@@ -51,7 +51,7 @@ export const Users: CollectionConfig = {
         update: ({ req }) => isAdministrator(req.user) || req.context.staffBootstrap === true,
       },
       admin: {
-        description: 'Editors manage content. Administrators also manage staff accounts. Pending accounts have no staff access.',
+        description: 'Editors manage all site content and can move items to the trash. Administrators can also delete permanently and manage staff accounts. Pending accounts have no staff access.',
       },
     },
   ],

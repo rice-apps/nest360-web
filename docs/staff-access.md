@@ -6,8 +6,20 @@ Public registration (including Payload's first-account endpoint) is disabled.
 ## Roles
 
 - **Pending / Disabled:** cannot log in, enter the admin, preview drafts, or change content.
-- **Editor:** manages content and their own profile/password; cannot manage other accounts or change roles.
-- **Administrator:** also creates, approves, disables, and manages staff accounts.
+- **Editor:** everything that shapes the published site: creates, edits, publishes and unpublishes stories,
+  resources, collections, technologies and pages; edits the header and footer; uploads files; manages tags
+  and authors; previews drafts and restores earlier versions; rebuilds the search index. Deleting moves an
+  item to the trash, which an editor can also restore from. Manages their own profile/password only.
+- **Administrator:** also deletes permanently (including emptying the trash), and creates, approves,
+  disables and manages staff accounts and roles.
+
+## Trash
+
+Every content and upload collection has Payload's trash enabled
+(https://payloadcms.com/docs/trash/overview). A trashed item disappears from the site, its search entry
+is removed, and pages that link to it stop showing it; uploaded files stay in storage until the item is
+deleted permanently. Each collection's list has a Trash view, where staff restore items and
+administrators delete them for good. Restoring brings an item back everywhere, search included.
 
 New accounts default to pending. An administrator explicitly chooses Editor or Administrator when
 creating an approved account. Existing accounts become pending during migration; no existing account
@@ -35,7 +47,8 @@ is automatically trusted or promoted. Do not deploy without planning the setup b
 
 4. Verify administrator login, then review and explicitly approve known staff as Editors under Users.
    Review unexpected existing accounts instead of approving the whole user table.
-5. Verify an Editor can publish content but cannot create users, change roles, or edit another account.
+5. Verify an Editor can publish content and move it to the trash, but cannot delete permanently, create
+   users, change roles, or edit another account.
    Verify signed-out requests cannot create users at `/api/users` or `/api/users/first-register`.
 
 On an empty local SQLite database, run the same setup command with a local administrator and a new

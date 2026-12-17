@@ -42,6 +42,8 @@ const generatePdfPreview: CollectionBeforeChangeHook = async ({ data, originalDo
 // Downloadable files such as job aids, care modules, guides, templates and data tools
 export const Documents: CollectionConfig = {
   slug: 'documents',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'filename',
   },

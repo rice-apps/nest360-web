@@ -5,6 +5,8 @@ import { staffWrites } from '../lib/staffAccess'
 // Small reusable graphics such as section icons and symbols. Photos and logos go in Media.
 export const Icons: CollectionConfig = {
   slug: 'icons',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'filename',
   },

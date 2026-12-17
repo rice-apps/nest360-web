@@ -15,6 +15,8 @@ const httpsUrl = (value: unknown) =>
 // qualified products, each with its regulatory and power details.
 export const Technologies: CollectionConfig = {
   slug: 'technologies',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'categoryOfCare', 'updatedAt'],

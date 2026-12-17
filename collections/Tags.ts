@@ -4,6 +4,8 @@ import { tidySlug } from '../fields/slug'
 
 export const Tags: CollectionConfig = {
   slug: 'tags',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'usedFor'],

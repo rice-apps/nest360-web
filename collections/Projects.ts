@@ -10,6 +10,8 @@ import { resourceGroupsField, slugField } from '../fields/resourceGroups'
 // preview) or titled groups. File previews live on Documents, made automatically from each PDF's first page.
 export const Projects: CollectionConfig = {
   slug: 'projects',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'updatedAt'],

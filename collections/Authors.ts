@@ -6,6 +6,8 @@ import { staffWrites } from '../lib/staffAccess'
 // (the article's "Authors" field), instead of retyping the same name in every article.
 export const Authors: CollectionConfig = {
   slug: 'authors',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
     useAsTitle: 'name', // shown in the article's author picker and in lists
     defaultColumns: ['name', 'updatedAt'],

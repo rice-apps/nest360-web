@@ -167,7 +167,17 @@ try {
   // 6. Cards for files and outside links aren't marked as app pages, so they get a plain <a>, which never prefetches
   assert.ok(first.cards.every((card) => !card.linkIsPage))
 
-  console.log(`PASS: ${COUNT} published resources: counts, pages, sort, search and tag filters all reach the whole catalog; publications and drafts handled; collections listed, filtered and sorted together with resources.`)
+  // 7. A resource moved to the trash leaves the site: the gallery, search, and the collections that link it
+  await payload.update({ collection: 'resources', id: needleId, data: { deletedAt: new Date().toISOString() } })
+  assert.equal((await gallery()).totalDocs, COUNT + 1, 'Not counted in the gallery')
+  assert.deepEqual((await gallery({ query: 'OldExactNeedle' })).cards, [], 'Not found by search')
+  const linking = await payload.find({ collection: 'projects', where: { slug: { equals: 'clinical-modules' } }, depth: 2, overrideAccess: false })
+  const linked = linking.docs[0]?.resourceGroups?.[0]?.resources?.[0]?.resource
+  assert.ok(linked == null || typeof linked !== 'object', 'Not shown on the collection page that links it')
+  await payload.update({ collection: 'resources', id: needleId, data: { deletedAt: null }, trash: true })
+  assert.equal((await gallery({ query: 'OldExactNeedle' })).cards.length, 1, 'Back everywhere once restored')
+
+  console.log(`PASS: ${COUNT} published resources: counts, pages, sort, search and tag filters all reach the whole catalog; publications and drafts handled; collections listed, filtered and sorted together with resources; trashed resources leave the site and return when restored.`)
 } finally {
   await payload.destroy()
   await rm(directory, { recursive: true, force: true })
