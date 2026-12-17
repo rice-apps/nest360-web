@@ -50,6 +50,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <RefreshRouteOnSave />
             <div className="bg-amber-100 text-amber-900 text-sm text-center py-2">
               You&apos;re viewing a draft preview.{" "}
+              {/* A plain link on purpose: /exit-preview is a route handler that turns draft mode off and
+                  redirects to the admin, breaking out of its preview frame (target="_top"). Next's Link would
+                  prefetch it and navigate inside the frame. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/exit-preview" target="_top" className="underline font-medium">Exit preview</a>
             </div>
           </>
