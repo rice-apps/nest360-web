@@ -3,7 +3,7 @@
 // It saves a published article with a made-up title in a throwaway SQLite database, builds and starts the
 // site against that database, opens /stories/<slug> in headless Chrome, and checks what a visitor sees: the
 // page heading and the browser tab show that exact title. Nothing is written to local.db or to the shared
-// Postgres database. How to run it: docs/testing-pages.md.
+// Postgres database. How to run it: docs/runbook.md.
 
 import assert from 'node:assert/strict'
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -15,6 +15,12 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { chromium, type Browser } from 'playwright'
+import sharp from 'sharp'
+
+async function testPicture() {
+  const data = await sharp({ create: { width: 800, height: 450, channels: 3, background: '#82cdbf' } }).jpeg().toBuffer()
+  return { data, mimetype: 'image/jpeg', name: 'test-picture.jpg', size: data.length }
+}
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const NEXT_BIN = path.join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next')
@@ -92,7 +98,8 @@ try {
   const image = await payload.create({
     collection: 'media',
     data: { alt: 'Test picture' },
-    filePath: path.join(ROOT, 'public', 'placeholder.jpg'),
+    // A plain mint picture, made here rather than kept as a file
+    file: await testPicture(),
     context,
   })
   imageId = image.id

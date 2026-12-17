@@ -1,4 +1,5 @@
 import { RichText } from '@/components/RichText';
+import { formatMonthYear } from '@/lib/dates';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -83,6 +84,7 @@ export default async function ProjectPage({ params }: PageProps<'/resources/[slu
               data={project.description}
               className="space-y-3 text-sm leading-relaxed text-gray-600 [&_a]:text-[#41B6C4] [&_a]:underline"
             />
+            <p className="text-xs text-gray-500">Updated {formatMonthYear(project.updatedAt)}</p>
             {/* One .zip of every file on this page, saved to the visitor's downloads (see download/route.ts) */}
             {fileTotal > 0 && (
               <a

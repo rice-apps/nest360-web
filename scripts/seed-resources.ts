@@ -144,8 +144,6 @@ const jobAid = await tag('Job Aid', 'files')
 const bubbleCpap = await tag('Bubble CPAP', 'both')
 
 const bannerImage = await image('story_banner.jpg', 'Mock: health workers caring for a newborn')
-const photoA = await image('placeholder1.jpg', 'Mock: newborn care equipment')
-const photoB = await image('placeholder2.jpg', 'Mock: hospital ward')
 
 const VIDEO = 'https://vimeo.com/76979871'
 
@@ -261,7 +259,6 @@ await project({
   title: 'Newborn Technology Market Report',
   slug: 'mock-newborn-technology-market-report',
   category: 'innovators',
-  featuredImage: photoA,
   description: richText('An overview of the market for newborn care technologies in sub-Saharan Africa. Covers pricing, suppliers and gaps in supply.'),
   tag: research,
   layout: 'groups',
@@ -304,7 +301,6 @@ await project({
   title: 'Facility Readiness Checklist',
   slug: 'mock-facility-readiness-checklist',
   category: 'implementors',
-  featuredImage: photoB,
   description: richText('A checklist hospitals use to see whether a newborn unit is ready for small and sick newborn care. Available in four languages.'),
   tag: kenya,
   layout: 'list',

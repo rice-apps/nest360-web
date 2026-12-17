@@ -11,7 +11,7 @@ import { ResourceSortSelect } from '@/components/ResourceSortSelect';
 import { PendingResults, ResourcesTransitionProvider } from '@/components/ResourcesTransition';
 import type { Resource } from './types';
 import { getResourcePage } from '@/lib/data/resources';
-import { TOPICS, filtersToQuery, parseFilters } from '@/lib/resourceFilters';
+import { filtersToQuery, parseFilters } from '@/lib/resourceFilters';
 
 // Browser tab: "Resources - NEST360" (the layout adds the site name)
 export const metadata: Metadata = { title: 'Resources' };
@@ -24,8 +24,7 @@ export default async function ResourcesPage({
   await connection();
 
   const params = await searchParams;
-  // Resources have no audience, so any stale ?audience= in the URL is ignored
-  const filters = { ...parseFilters(params), audiences: [] };
+  const filters = parseFilters(params);
   const q = filters.query;
   const requestedPage = Number(typeof params.page === 'string' ? params.page : 1);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -33,34 +32,20 @@ export default async function ResourcesPage({
   let resources: Resource[] = [];
   let totalDocs = 0;
   let totalPages = 0;
-  let tagNames: string[] = [];
+  let options: Awaited<ReturnType<typeof getResourcePage>>['options'] = { contentTypes: [], languages: [], tags: [] };
   let failed = false;
 
   try {
     // One list of resources and curated collections together: search, filters, sort and the page cover
     // everything published (see getResourcePage)
-    ({ cards: resources, totalDocs, totalPages, tagNames } = await getResourcePage({
-      query: q,
-      tags: filters.tags,
-      topics: filters.topics,
-      sort: filters.sort,
-      page,
-    }));
+    ({ cards: resources, totalDocs, totalPages, options } = await getResourcePage({ ...filters, page }));
   } catch (error) {
     console.error('Failed to load /resources', error);
     failed = true;
   }
 
-  // Offer the tags of everything matching the search, A–Z, plus any ticked ones (so a ticked filter can
-  // always be unticked, even when the search no longer matches it). Tags named like a topic go
-  // under Topic / Focus; every other tag goes under Content Type, so no tag is left out.
-  const allTags = [...new Set([...tagNames, ...filters.tags, ...filters.topics])].sort((a, b) =>
-    a.localeCompare(b),
-  );
-  const isTopic = (tag: string) =>
-    TOPICS.some((topic) => topic.toLowerCase() === tag.toLowerCase());
-
-  const filteredView = Boolean(q) || filters.tags.length > 0 || filters.topics.length > 0;
+  const filteredView =
+    Boolean(q) || [filters.audiences, filters.types, filters.languages, filters.tags].some((ticked) => ticked.length > 0);
   const hrefFor = (target: number) => {
     const query = filtersToQuery(filters);
     if (target === 1) return `/resources${query}`;
@@ -73,10 +58,11 @@ export default async function ResourcesPage({
   // left edge and the results beside it, up to 1440px wide so the cards have room
   return (
     <main className="pb-16">
-      <header className="px-4 pb-6 pt-10 text-center sm:pt-14">
+      {/* Short, like /publications: a title and one line, so the search and results start near the top */}
+      <header className="px-4 pb-6 pt-8 text-center sm:pt-10">
         <h1 className="font-heading text-3xl font-bold text-nest-blue sm:text-5xl">Resources</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-nest-neutral-900">
-          Our resources support clinicians, engineers, and administrators to implement an evidence-based model for sustainable, high-quality hospital-based newborn care in limited-resource settings.
+        <p className="mt-3 text-base text-nest-neutral-900">
+          Tools and training for high-quality newborn care in hospitals.
         </p>
       </header>
 
@@ -92,15 +78,16 @@ export default async function ResourcesPage({
             <ResourceFiltersPanel
               key={JSON.stringify(filters)}
               initial={filters}
-              contentTypes={allTags.filter((tag) => !isTopic(tag))}
-              topics={allTags.filter(isTopic)}
+              contentTypes={options.contentTypes}
+              languages={options.languages}
+              tags={options.tags}
             />
           </aside>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-4 sm:px-6">
-              <h2 className="text-xl font-bold text-nest-neutral-900 sm:text-2xl" aria-live="polite">
-                {failed ? 'Resources' : `${count} found`}
+              <h2 className="text-lg font-medium text-nest-neutral-700 sm:text-xl" aria-live="polite">
+                {failed ? 'Resources' : count}
                 {!failed && q ? <span className="font-normal text-gray-600"> for &ldquo;{q}&rdquo;</span> : null}
                 {!failed && totalPages > 1 && (
                   <span className="ml-2 text-sm font-normal text-gray-600">

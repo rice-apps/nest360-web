@@ -6,27 +6,21 @@ import type { Resource } from '@/app/(frontend)/resources/types';
 import { AUDIENCE_TAGS, tagColor } from '@/lib/tagColors';
 
 import { ClickableCard } from './ClickableCard';
+import { ResourceIconTile } from './ResourceIcon';
 
 export type ResourceCardProps = Omit<Resource, 'id'>;
-
-function formatMonthYear(date: string) {
-  return new Date(date).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
 
 export function ResourceCard({
   category,
   title,
   description,
   image,
-  icon,
+  iconName = 'document',
+  iconLabel,
+  languageLabel,
+  matchedTitles,
   badgeText,
   tags,
-  publishedDate,
-  lastModified,
   linkUrl,
   linkIsPage,
   opensInNewTab,
@@ -40,7 +34,6 @@ export function ResourceCard({
     : null;
 
   const audience = AUDIENCE_TAGS[category];
-  const displayDate = lastModified ?? publishedDate;
 
   return (
     // With a link, clicking anywhere on the card opens it but the text can still be highlighted and copied
@@ -62,18 +55,14 @@ export function ResourceCard({
           />
         </div>
       ) : (
-        <div className="flex h-36 items-center justify-center bg-nest-neutral-100">
-          {icon && (
-            <span className="text-3xl" aria-hidden="true">
-              {icon}
-            </span>
-          )}
-          {badgeText && (
-            <span className="text-sm font-medium text-nest-neutral-900">
+        // No picture: the icon for its kind of resource. A "Video" badge would only repeat the video icon.
+        <ResourceIconTile name={iconName} label={iconLabel} className="h-36">
+          {badgeText && badgeText !== iconLabel && !(badgeText === 'Video' && iconName === 'video') && (
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-nest-blue">
               {badgeText}
             </span>
           )}
-        </div>
+        </ResourceIconTile>
       )}
 
       {/* Card content */}
@@ -119,12 +108,20 @@ export function ResourceCard({
           {description}
         </p>
 
-        {/* Date and actions */}
+        {/* In search results, the files on this page that matched: why the page was found */}
+        {matchedTitles && matchedTitles.length > 0 && (
+          <p className="cursor-text text-xs leading-relaxed text-nest-neutral-700">
+            <span className="font-semibold text-nest-blue">Includes: </span>
+            {matchedTitles.slice(0, 3).join(', ')}
+            {matchedTitles.length > 3 && ` and ${matchedTitles.length - 3} more`}
+          </p>
+        )}
+
+        {/* No date here: it took a line for little gain, and the project page shows it. Only the language,
+            when it isn't English. */}
         <div className="mt-auto flex flex-col gap-3 pt-3">
-          {displayDate && (
-            <span className="cursor-text self-start text-xs text-nest-neutral-500">
-              {lastModified ? 'Updated' : 'Published'}: {formatMonthYear(displayDate)}
-            </span>
+          {languageLabel && (
+            <span className="cursor-text self-start text-xs text-nest-neutral-500">{languageLabel}</span>
           )}
 
           {/* No buttons: the whole card opens the project page, where each file can be viewed or downloaded */}
