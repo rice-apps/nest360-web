@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { NEST_COUNTRIES, AFRICA_MAP_VIEWBOX, NestCountry } from '@/lib/data/countries';
+import { NEST_COUNTRIES, NestCountry } from '@/lib/data/countries';
 
 interface InteractiveCountryMapProps {
   countries?: NestCountry[];

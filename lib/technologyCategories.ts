@@ -10,8 +10,6 @@ export const TECHNOLOGY_CATEGORIES = [
   { value: 'diagnostics', label: 'Diagnostics' },
 ] as const
 
-export type TechnologyCategory = (typeof TECHNOLOGY_CATEGORIES)[number]['value']
-
 export function categoryLabel(value: string | null | undefined) {
   return TECHNOLOGY_CATEGORIES.find((category) => category.value === value)?.label
 }
