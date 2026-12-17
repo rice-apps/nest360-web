@@ -5,6 +5,7 @@ import { isDarkColor } from "@/lib/colors";
 import { getFooter } from "@/lib/data/pages";
 
 import { SocialIcon, socialColors } from "./SocialIcon";
+import { siteLink } from "@/lib/siteLink";
 
 // Site-wide footer, read from the Footer global. Layout: optional logo + Donate | link columns |
 // social media, then the contact email and the copyright line with legal links.
@@ -35,7 +36,7 @@ export async function SiteFooter() {
                         )}
                         {donate && (
                             <Link
-                                href={donate.url}
+                                href={siteLink(donate.url)}
                                 style={donateStyle}
                                 className="block w-fit rounded-full bg-nest-light-blue px-6 py-2 font-semibold tracking-widest text-white"
                             >
@@ -51,7 +52,7 @@ export async function SiteFooter() {
                         <ul className="space-y-3">
                             {column.links?.map((link) => (
                                 <li key={link.id}>
-                                    <Link href={link.url} className="underline hover:text-nest-light-blue">{link.label}</Link>
+                                    <Link href={siteLink(link.url)} className="underline hover:text-nest-light-blue">{link.label}</Link>
                                 </li>
                             ))}
                         </ul>
@@ -65,7 +66,7 @@ export async function SiteFooter() {
                             {footer.socials.map((social) => (
                                 <li key={social.id}>
                                     <a
-                                        href={social.url}
+                                        href={siteLink(social.url)}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{ backgroundColor: socialColors[social.platform] }}
@@ -93,7 +94,7 @@ export async function SiteFooter() {
                     {footer.legalLinks?.map((link) => (
                         <span key={link.id}>
                             {" | "}
-                            <Link href={link.url} className="underline">{link.label}</Link>
+                            <Link href={siteLink(link.url)} className="underline">{link.label}</Link>
                         </span>
                     ))}
                 </p>
