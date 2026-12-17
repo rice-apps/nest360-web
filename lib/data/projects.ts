@@ -7,6 +7,7 @@ import type { Resource } from "@/app/(frontend)/resources/types";
 import { searchIds } from "@/lib/data/search";
 import type { Listed } from "@/lib/resourceFilters";
 import type { Document, Media, Project, Resource as ResourceEntry, Tag } from "@/payload-types";
+import { canPreviewDrafts } from "@/lib/draftAccess";
 
 // depth 3 fills in each group's resources, their files and tags, and each file's preview image,
 // plus the featured images of related projects.
@@ -15,12 +16,16 @@ import type { Document, Media, Project, Resource as ResourceEntry, Tag } from "@
 // cache: the page and its metadata both ask for the same project, so look it up once per request
 export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
   const payload = await getPayload({ config });
+  // In preview (staff only, checked by canPreviewDrafts): the latest draft, and linked resources whether
+  // published or not. Otherwise the published version and only published resources.
+  const draft = await canPreviewDrafts(payload);
   const { docs } = await payload.find({
     collection: "projects",
     where: { slug: { equals: slug } },
     depth: 3,
     limit: 1,
-    overrideAccess: false,
+    draft,
+    overrideAccess: draft,
     // Only the fields the page reads from each linked document. Without this, related projects come
     // with all their groups and resources, and every resource with its "used on" list of projects.
     populate: {

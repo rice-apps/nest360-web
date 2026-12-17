@@ -134,7 +134,7 @@ try {
     payload.create({
       collection: 'projects',
       data: {
-        title, slug, category: 'healthcare', tag, layout: 'list', description: richText(description),
+        title, slug, category: 'healthcare', tag, layout: 'list', description: richText(description), _status: 'published',
         resourceGroups: [{ title: 'Files', resources: [{ resource: needleId }] }],
       },
     })
@@ -151,6 +151,15 @@ try {
   const typed = await project('Well There', '/Well There/', pages.id, 'A page whose slug was typed oddly.')
   assert.equal(typed.slug, 'well-there')
   await payload.delete({ collection: 'projects', id: typed.id })
+  // A collection saved as a draft stays off the site until it's published
+  const draftPage = await payload.create({
+    collection: 'projects', draft: true,
+    data: { title: 'Unpublished Draft', slug: 'unpublished-draft', category: 'healthcare', tag: pages.id, layout: 'list', _status: 'draft' },
+  })
+  assert.deepEqual(await collectionTitles(), ['Clinical Modules', 'Device Guides'], 'Drafts are not listed')
+  assert.equal((await payload.find({ collection: 'projects', where: { slug: { equals: 'unpublished-draft' } }, overrideAccess: false })).totalDocs, 0,
+    'Nor readable by the public')
+  await payload.delete({ collection: 'projects', id: draftPage.id })
   const cards = (await gallery({ sort: 'az' })).cards.filter((card) => card.id.startsWith('project-'))
   assert.ok(cards.length && cards.every((card) => card.linkIsPage && card.linkUrl?.startsWith('/resources/')), 'Collection cards open their page')
   // One list: counted together, and sorted together rather than collections first
@@ -177,7 +186,7 @@ try {
   await payload.update({ collection: 'resources', id: needleId, data: { deletedAt: null }, trash: true })
   assert.equal((await gallery({ query: 'OldExactNeedle' })).cards.length, 1, 'Back everywhere once restored')
 
-  console.log(`PASS: ${COUNT} published resources: counts, pages, sort, search and tag filters all reach the whole catalog; publications and drafts handled; collections listed, filtered and sorted together with resources; trashed resources leave the site and return when restored.`)
+  console.log(`PASS: ${COUNT} published resources: counts, pages, sort, search and tag filters all reach the whole catalog; publications and drafts handled; collections listed, filtered and sorted together with resources, drafts kept off the site; trashed resources leave the site and return when restored.`)
 } finally {
   await payload.destroy()
   await rm(directory, { recursive: true, force: true })

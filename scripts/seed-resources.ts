@@ -122,7 +122,7 @@ async function resource(data: Omit<ResourceData, 'isNew'>, isNew = false) {
 // Creates the mock page, or brings an existing one up to date. Mock pages are disposable, so edits made to
 // them in the admin are overwritten.
 async function project(data: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>) {
-  const full = { ...data, title: MOCK_LABEL + data.title }
+  const full = { ...data, title: MOCK_LABEL + data.title, _status: 'published' as const } // live on the site, not a draft
   const { docs } = await payload.find({ collection: 'projects', where: { slug: { equals: data.slug } }, limit: 1 })
   if (docs[0]) {
     await payload.update({ collection: 'projects', id: docs[0].id, data: full })

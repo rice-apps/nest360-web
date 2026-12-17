@@ -98,7 +98,7 @@ const user = await staffUser()
 
 // Creates the mock technology as staff, or brings an existing one up to date
 async function technology(data: Omit<Technology, 'id' | 'createdAt' | 'updatedAt'>) {
-  const full = { ...data, title: MOCK_LABEL + data.title }
+  const full = { ...data, title: MOCK_LABEL + data.title, _status: 'published' as const } // live on the site, not a draft
   const { docs } = await payload.find({ collection: 'technologies', where: { slug: { equals: data.slug } }, limit: 1 })
   if (docs[0]) {
     await payload.update({ collection: 'technologies', id: docs[0].id, data: full, user, overrideAccess: false })
