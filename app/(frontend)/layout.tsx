@@ -34,6 +34,8 @@ export const metadata: Metadata = {
   // A page's own title becomes e.g. "Jobs | NEST360"
   title: { default: "NEST360", template: "%s | NEST360" },
   description: "Newborn Essential Solutions and Technologies",
+  // The browser-tab icon. The same file is the admin's (payload.config.ts).
+  icons: { icon: { url: "/nest360-icon.png", type: "image/png", sizes: "32x32" } },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

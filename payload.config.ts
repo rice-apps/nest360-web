@@ -55,6 +55,17 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    // NEST360's logo and icon in place of Payload's (the files are in public/)
+    components: {
+      graphics: {
+        Logo: '/components/admin/Logo#Logo',
+        Icon: '/components/admin/Icon#Icon',
+      },
+    },
+    meta: {
+      // The browser-tab icon, the same one the site uses
+      icons: [{ rel: 'icon', type: 'image/png', url: '/nest360-icon.png' }],
+    },
   },
   collections,
   globals: [Header, Footer],
