@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { StoryCard } from "@/components/StoryCard";
@@ -52,19 +51,11 @@ export default async function StoriesPage({ searchParams }: PageProps<"/stories"
 
     return (
         <div>
-            <div className="relative h-64 w-full">
-                <Image
-                    src="/story_banner.jpg"
-                    alt="Banner"
-                    fill
-                    className="object-cover"
-                    priority
-                />
-                {/* px-4 keeps the text inside the banner on phones; the wide right padding only applies on large screens */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-4 xl:pr-200 text-center text-white">
-                    <h1 className="text-4xl font-bold">Stories and News</h1>
-                    <p className="mt-2 text-lg">Add stuff to here as needed</p>
-                </div>
+            {/* Title and introduction first, then the search, as on /resources and /publications */}
+            <div className="flex flex-col px-4 pb-8 pt-10 text-center text-black sm:pt-14">
+                <h1 className="text-4xl font-bold">Stories, News, and More!</h1>
+                <p className="mt-2 text-lg">Read the latest stories, and news from the NEST360 Alliance of experts who advance quality newborn care </p>
+                <p className="mt-2 text-lg">through innovation, policy, and education.</p>
             </div>
 
             {/* Search: applies the typed text after a short pause, keeping the chosen tag (see StorySearchBox) */}
@@ -92,12 +83,6 @@ export default async function StoriesPage({ searchParams }: PageProps<"/stories"
                     })}
                 </nav>
             )}
-
-            <div className="inset-0 flex flex-col text-center text-black px-4">
-                <h1 className="text-4xl font-bold">Stories, News, and More!</h1>
-                <p className="mt-2 text-lg">Read the latest stories, and news from the NEST360 Alliance of experts who advance quality newborn care </p>
-                <p className="mt-2 text-lg">through innovation, policy, and education.</p>
-            </div>
 
             <div className="max-w-6xl mx-auto px-4 py-8">
                 {failed ? (
