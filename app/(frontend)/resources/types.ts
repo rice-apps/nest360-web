@@ -24,6 +24,9 @@ export interface Resource {
   icon?: string;
 
   linkUrl?: string;
+  // True when linkUrl is a page of this app (e.g. /resources/<project>), opened with Next's Link. Otherwise
+  // it's a file or an outside site and gets a plain <a>: Link would prefetch it, downloading whole PDFs.
+  linkIsPage?: boolean;
   opensInNewTab?: boolean; // for files and outside links, rather than pages on this site
   downloadUrl?: string;
   publishedDate?: string;

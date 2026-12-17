@@ -28,8 +28,11 @@ export function ResourceCard({
   publishedDate,
   lastModified,
   linkUrl,
+  linkIsPage,
   opensInNewTab,
 }: ResourceCardProps) {
+  // Next's Link only for pages of this app; it would prefetch a file URL, downloading the whole file
+  const TitleLink = linkIsPage ? Link : 'a';
   const picture = image
     ? typeof image === 'string'
       ? { url: image, alt: title }
@@ -98,14 +101,14 @@ export function ResourceCard({
         {/* Underlined while the card is hovered, since clicking the card opens it */}
         <h3 className="text-base font-semibold text-nest-neutral-900">
           {linkUrl ? (
-            <Link
+            <TitleLink
               href={linkUrl}
               data-card-link
               {...(opensInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               className="rounded group-hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {title}
-            </Link>
+            </TitleLink>
           ) : (
             title
           )}

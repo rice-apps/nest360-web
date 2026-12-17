@@ -163,6 +163,7 @@ export function projectToResource(project: Project): Resource {
     publishedDate,
     lastModified: project.updatedAt,
     linkUrl: `/resources/${project.slug}`,
+    linkIsPage: true,
     tags: [...new Set(tagNames)],
   };
 }
