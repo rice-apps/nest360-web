@@ -56,6 +56,6 @@ next-env.d.ts
 /bandwidth-reports
 
 
-# Local resource migration proof of concept
-/.migration-poc/
+# Resource migration cache, manifest and preview database (scripts/migration)
+/.migration/
 **/__pycache__/

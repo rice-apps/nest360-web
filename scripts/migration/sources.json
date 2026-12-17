@@ -1,31 +1,127 @@
-[
-  {
-    "url": "https://nest360.org/project/oxygen-cylinder-safety-guidelines/",
-    "title": "Oxygen Cylinder Safety Guidelines",
-    "category": "healthcare",
-    "layout": "list",
-    "resources": [
-      { "linkText": "Download (PDF)", "title": "Oxygen Cylinder Safety Guidelines", "group": "Guidelines", "language": "en", "documentType": "clinical-aid" }
-    ]
+{
+  "hub": "https://nest360.org/resources/",
+  "sections": {
+    "Resources for healthcare professionals & BMETs": "healthcare",
+    "Resources for innovators & manufacturers": "innovators",
+    "Resources for implementors": "implementors",
+    "Resources for families": "families"
   },
-  {
-    "url": "https://nest360.org/project/clinical-modules/",
-    "title": "Clinical Education Modules",
-    "category": "healthcare",
-    "layout": "groups",
-    "resources": [
-      { "linkText": "Syringe Pump", "title": "Syringe Pump — Clinical Module", "group": "Hydration, Nutrition, and Drug Delivery", "language": "en", "documentType": "other" },
-      { "linkText": "Bubble CPAP", "title": "Bubble CPAP — Clinical Module", "group": "Respiratory Support", "language": "en", "documentType": "other" }
-    ]
+  "cards": {
+    "https://nest360.org/project/training-videos/": { "contentType": "videos" },
+    "https://nest360.org/project/technical-job-aids/": { "contentType": "job-aids" },
+    "https://nest360.org/project/bmet-workshop-guidelines/": { "contentType": "guidelines" },
+    "https://nest360.org/project/warming-series/": {
+      "contentType": "posters",
+      "skip": ["https://nest360.org/wp-content/uploads/2025/06/Job-Aid_Warming-Series_maintain-room-temp_2025-06-12.pdf"]
+    },
+    "https://www.youtube.com/watch?v=A3g8NtfLTSM": { "contentType": "videos" },
+    "https://nest360.org/project/clinical-job-aids/": { "contentType": "job-aids" },
+    "https://nest360.org/project/oxygen-cylinder-safety-guidelines/": {
+      "contentType": "guidelines",
+      "items": {
+        "https://nest360.org/wp-content/uploads/2025/06/Job-Aid_Oxygen-Cylinder-Safety_Final-WEB_2025-06-16.pdf": { "title": "Oxygen Cylinder Safety Guidelines" }
+      }
+    },
+    "https://nest360.org/project/cpap-course/": {
+      "contentType": "online-course",
+      "links": [{ "url": "https://wcea.education/", "title": "World Continuing Education Alliance (WCEA)" }],
+      "items": {
+        "https://nest360.org/wp-content/uploads/2026/01/Platform-Access-Guide_NEST360.pdf": { "title": "WCEA Platform Access Guide" }
+      }
+    },
+    "https://nest360.org/project/clinical-modules/": {
+      "contentType": "modules",
+      "items": {
+        "https://nest360.org/wp-content/uploads/2025/12/Clinical-Module_Conductive-Warmer_Final-WEB_12-2-25.pdf": {
+          "title": "Conductive Warmer",
+          "group": "Thermal Management"
+        }
+      }
+    },
+    "https://nest360.org/project/clinical-scenarios/": {
+      "contentType": "scenarios",
+      "items": {
+        "https://nest360.org/wp-content/uploads/2021/03/NEST_ED_Clinical_Scenarios_2021.pdf": { "title": "All Clinical Scenarios (2021)" },
+        "https://nest360.org/wp-content/uploads/2021/03/N360_Clinical-Scenarios-Phototherapy-Lightmeter.pdf": { "title": "Phototherapy & Light Meter" },
+        "https://nest360.org/wp-content/uploads/2021/03/N360_Clinical-Scenarios-CPAP.pdf": { "title": "CPAP" },
+        "https://nest360.org/wp-content/uploads/2021/03/N360_Clinical-Scenarios-RadiantWarmer.pdf": { "title": "Radiant Warmer" },
+        "https://nest360.org/wp-content/uploads/2021/03/N360_Clinical-Scenarios-Glucometer.pdf": { "title": "Glucometer" },
+        "https://nest360.org/wp-content/uploads/2021/03/N360_Clinical-Scenarios-SuctionPump.pdf": { "title": "Suction Pump" },
+        "https://nest360.org/wp-content/uploads/2021/03/N360_Clinical-Scenarios-OxygenConcentrator-FlowSplitter.pdf": { "title": "Oxygen Concentrator & Flow Splitter" }
+      }
+    },
+    "https://nest360.org/project/gic-tot/": { "contentType": "course-materials" },
+    "https://nest360.org/project/technical-modules/": { "contentType": "modules" },
+    "https://nest360.org/project/technical-scenarios/": {
+      "contentType": "scenarios",
+      "items": {
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Complied.pdf": { "title": "All Technical Scenarios (2021)" },
+        "https://nest360.org/technical-scenarios-oxygen-concentrator/": { "title": "Oxygen Concentrator" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Suction-Pump.pdf": { "title": "Suction Pump" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-BCPAP.pdf": { "title": "Bubble CPAP" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Phototheraphy-Light.pdf": { "title": "Phototherapy Light" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Flow-Spitter.pdf": { "title": "Flow Splitter" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Pulse-Oximeter.pdf": { "title": "Pulse Oximeter" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Glucometer.pdf": { "title": "Glucometer" },
+        "https://nest360.org/wp-content/uploads/2021/04/Technical-Scenarios-Radiant-Warmer.pdf": { "title": "Radiant Warmer" }
+      }
+    },
+    "https://nest360.org/project/ipc-ward-posters/": {
+      "contentType": "posters",
+      "skip": ["https://nest360.org/wp-content/uploads/2023/05/2b_NEST360_UNICEF_HFA_Medical-Devices-Supplies_20230502.pdf"]
+    },
+
+    "https://nest360.org/project/target-product-profiles/": {
+      "contentType": "reports",
+      "links": [{ "url": "https://www.unicef.org/supply/documents/target-product-profile-newborn-care", "title": "Target Product Profiles for Newborn Care (UNICEF)" }],
+      "items": {
+        "https://nest360.org/wp-content/uploads/2026/03/TPP-Final-Report_v1.2-1.pdf": { "title": "Target Product Profiles: Final Report" }
+      }
+    },
+    "https://nest360.org/project/innovation-landscape/": {
+      "contentType": "reports",
+      "links": ["https://forms.gle/iraoqS4MLc4BEHHJ7"],
+      "items": {
+        "https://nest360.org/wp-content/uploads/2022/12/Innovation-Tech-Landscape_final_2022.pdf": { "title": "Innovation Landscape (2022)" },
+        "https://nest360.org/wp-content/uploads/2024/09/Innovation-Landscape-2nd-Edition_Investment-Lookbook.pdf": { "title": "Innovation Landscape, 2nd Edition: Investment Lookbook" }
+      }
+    },
+    "https://nest360.org/project/qualified-technologies/": { "contentType": "reports" },
+    "https://forms.gle/iraoqS4MLc4BEHHJ7": { "contentType": "surveys-forms" },
+    "https://www.technologylandscape.org/": { "contentType": "toolkits" },
+    "https://nest360.org/project/survey-template/": { "contentType": "surveys-forms" },
+
+    "http://www.newborntoolkit.org": { "contentType": "toolkits" },
+    "https://nest360.org/project/nest360-change-package/": {
+      "contentType": "toolkits",
+      "links": [{ "url": "https://nest360-change-package.zahara.workers.dev/", "title": "Change Package Navigator" }],
+      "items": {
+        "https://nest360.org/wp-content/uploads/2026/03/NEST360_Change-Package_3_24_26.pdf": { "title": "NEST360 Change Package" }
+      }
+    },
+    "https://nest360.org/project/hfa/": {
+      "contentType": "surveys-forms",
+      "skip": ["https://nest360.org/wp-content/uploads/2023/05/2b_NEST360_UNICEF_HFA_Medical-Devices-Supplies_20230502.pdf"]
+    },
+    "https://nest360.org/project/nest-it-dashboard/": { "contentType": "dashboards" },
+    "https://nest360.org/project/nid/": { "contentType": "surveys-forms" },
+    "https://nest360.org/project/nest360-mortality-interim-results-for-africas-newborns/": {
+      "contentType": "reports",
+      "links": ["https://bit.ly/4wtif4r"]
+    },
+
+    "https://www.youtube.com/watch?v=fc4_SfD9BS4": { "contentType": "videos" },
+
+    "https://nest360.org/project/dashboards/": {
+      "contentType": "dashboards",
+      "flat": true,
+      "links": [
+        { "url": "https://nest360qidashboard.lshtm.ac.uk/NESTIT/", "title": "NEST-IT (Implementation Tracker)" },
+        { "url": "https://portal.hadli.com/", "title": "Hadli" }
+      ]
+    }
   },
-  {
-    "url": "https://nest360.org/project/clinical-job-aids/",
-    "title": "Clinical Job Aids",
-    "category": "healthcare",
-    "layout": "groups",
-    "resources": [
-      { "linkText": "Canta V8-WN-NS", "title": "Canta V8-WN-NS — Clinical Job Aid (English)", "group": "Oxygen Concentrator", "language": "en", "documentType": "clinical-aid" },
-      { "linkText": "Canta V8-WN-NS", "title": "Canta V8-WN-NS — Clinical Job Aid (Portuguese)", "group": "Oxygen Concentrator", "language": "pt", "documentType": "clinical-aid" }
-    ]
-  }
-]
+  "extraCards": [
+    { "title": "NEST360 Dashboards", "url": "https://nest360.org/project/dashboards/", "audience": "implementors" }
+  ]
+}

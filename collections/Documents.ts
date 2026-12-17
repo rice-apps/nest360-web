@@ -63,6 +63,7 @@ export const Documents: CollectionConfig = {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
       'application/vnd.openxmlformats-officedocument.presentationml.presentation', // .pptx
+      'text/csv', // data dictionaries, e.g. the Health Facility Assessment's
     ],
   },
   hooks: {
