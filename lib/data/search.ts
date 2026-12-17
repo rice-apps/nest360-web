@@ -2,13 +2,26 @@ import config from '@payload-config'
 import { getPayload, type Payload, type Where } from 'payload'
 
 export type SearchOptions = {
-  // Words to look for in the title, the text, or a tag's name. All words must appear (Payload's `like`).
+  // Words to look for. Every word must appear in the title, the text or a tag's name (not necessarily the same one).
   query?: string
   // Only results with at least one of these tags (tag slugs, e.g. from a filter in the URL)
   tags?: string[]
   // Only these kinds of results
   collections?: ('resources' | 'projects' | 'articles')[]
   limit?: number
+}
+
+// At most this many words are searched for, so a pasted paragraph can't make one search run dozens of queries
+const MAX_WORDS = 8
+
+// The words of a search, without the punctuation around them ('"Kangaroo," (care)' -> Kangaroo, care) and
+// without repeats. Punctuation inside a word stays, as in "e-learning" or "Care&CPAP".
+function searchWords(query: string) {
+  const words = query
+    .split(/\s+/)
+    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .filter(Boolean)
+  return [...new Set(words.map((word) => word.toLocaleLowerCase()))].slice(0, MAX_WORDS)
 }
 
 // The conditions on the search index for these options
@@ -20,12 +33,17 @@ async function searchWhere(payload: Payload, { query = '', tags = [], collection
     (await payload.find({ collection: 'tags', where, depth: 0, limit: 100, select: {} })).docs.map((tag) => tag.id)
 
   const conditions: Where[] = []
-  if (words) {
-    const tagsNamed = await tagIdsWhere({ name: { like: words } })
+  const wordList = searchWords(words)
+  // Text that is only punctuation ("...") matches nothing, rather than everything
+  if (words && !wordList.length) conditions.push({ id: { exists: false } })
+  // Each word must appear in the title, the text or a tag's name, but the words needn't all be in the same
+  // one: "kangaroo thermal" finds a kangaroo guide tagged Thermal Care
+  for (const word of wordList) {
+    const tagsNamed = await tagIdsWhere({ name: { like: word } })
     conditions.push({
       or: [
-        { title: { like: words } },
-        { content: { like: words } },
+        { title: { like: word } },
+        { content: { like: word } },
         ...(tagsNamed.length ? [{ tags: { in: tagsNamed } }] : []),
       ],
     })

@@ -122,7 +122,38 @@ try {
     'The Respiratory Support tag alone should return every published resource with that tag',
   )
 
-  console.log('PASS: search returns the matching resource; search and tag filtering work together.')
+  // 3. Several words: each must appear in the title, the text or a tag's name. They can all be in one
+  //    place (e.g. all in the title) or spread across them.
+  assert.deepEqual(
+    slugs(await search({ query: 'kangaroo Thermal', collections: ['resources'] })),
+    ['kangaroo-care-guide'],
+    '"kangaroo" in the title and "Thermal" in a tag should find the resource that has both',
+  )
+  assert.deepEqual(
+    slugs(await search({ query: 'oxygen respiratory', collections: ['resources'] })),
+    ['oxygen-concentrator-job-aid'],
+    'A word from the text plus a word from a tag finds published resources only',
+  )
+  assert.deepEqual(
+    slugs(await search({ query: 'cleaning concentrator', collections: ['resources'] })),
+    ['oxygen-concentrator-job-aid'],
+    'Words need not be next to each other or in order',
+  )
+  assert.deepEqual(
+    slugs(await search({ query: 'kangaroo oxygen', collections: ['resources'] })),
+    [],
+    'Every word must match: no single resource has both "kangaroo" and "oxygen"',
+  )
+  // Punctuation around a word, as when pasting a phrase, is ignored
+  assert.deepEqual(
+    slugs(await search({ query: '"Kangaroo," (thermal)', collections: ['resources'] })),
+    ['kangaroo-care-guide'],
+    'Quotes, commas and brackets around words should not stop a match',
+  )
+
+  assert.deepEqual(slugs(await search({ query: '...', collections: ['resources'] })), [], 'Only punctuation matches nothing')
+
+  console.log('PASS: search returns the matching resource; search and tag filtering work together; several words can match across the title, text and tags.')
 } finally {
   await payload.destroy()
   await rm(directory, { recursive: true, force: true })
