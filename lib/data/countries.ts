@@ -10,7 +10,6 @@ export interface NestCountry{
     // coordinates/paths for the map
     coordinates: {x: number; y: number};
 }
-export const AFRICA_MAP_VIEWBOX = '0 0 1000 1001';
 
 // SAMPLE DATA
 export const NEST_COUNTRIES: NestCountry[] = [ 

@@ -7,7 +7,8 @@ import { getTechnologies, type TechnologyCardData } from "@/lib/data/technologie
 import { TECHNOLOGY_CATEGORIES } from "@/lib/technologyCategories";
 
 export const metadata: Metadata = {
-    title: "NEST360 Qualified Technologies",
+    // Browser tab: "Technology - NEST360" (the layout adds the site name)
+    title: "Technology",
     description:
         "Newborn care technologies that passed NEST360's eight-step evaluation for robustness, durability and use in low-resource settings.",
 };

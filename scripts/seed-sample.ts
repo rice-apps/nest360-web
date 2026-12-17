@@ -363,6 +363,7 @@ for (const sample of projects) {
   const data = {
     title: sample.title,
     slug: sample.slug,
+    _status: 'published' as const, // live on the site, not a draft
     // Both sample pages are clinical material
     category: 'healthcare' as const,
     featuredImage: sample.featuredImage

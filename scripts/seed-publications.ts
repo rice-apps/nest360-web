@@ -5,7 +5,7 @@
 // Creates 26 published papers from nest360.org/publications (3 pages in the gallery), each linking to its DOI page, plus one draft that
 // must NOT appear on the public pages. The open-access Springer/BMC papers also get their PDF downloaded and
 // uploaded like an admin would, so they get a first-page preview picture; the others are links only and show
-// the plain color block. Tags use the topic names from lib/resourceFilters.ts, so the Topic filters find them.
+// the plain color block.
 import { execFile } from 'child_process'
 import path from 'path'
 import { getPayload } from 'payload'

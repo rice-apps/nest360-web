@@ -2,11 +2,14 @@ import { backgroundColor } from '../fields/backgroundColor'
 import { approvedStaff } from '../lib/staffAccess'
 import type { GlobalConfig } from 'payload'
 import { revalidateLayout } from './hooks/revalidateLayout'
+import { donateUrl } from '../fields/donateUrl'
+import { adminGroups } from '../lib/adminGroups'
 
 // Site-wide footer shown on every public page. Edited once under Globals → Footer in the admin.
 // Logo and Donate are optional and set separately from the Header's.
 export const Footer: GlobalConfig = {
   slug: 'footer',
+  admin: { group: adminGroups.site },
   access: {
     update: approvedStaff,
     read: () => true, // the public site needs to read it
@@ -26,10 +29,7 @@ export const Footer: GlobalConfig = {
           type: 'text',
           defaultValue: 'Donate',
         },
-        {
-          name: 'url',
-          type: 'text',
-        },
+        donateUrl,
         {
           // Same color picker and brand palette as the header button. Blank keeps the default teal.
           ...backgroundColor,

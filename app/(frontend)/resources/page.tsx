@@ -1,16 +1,20 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 
+import { Pagination } from '@/components/Pagination';
 import { ResourceGrid } from '@/components/ResourceGrid';
 import { ResourceFiltersPanel } from '@/components/ResourceFiltersPanel';
 import { ResourceSearchBox } from '@/components/ResourceSearchBox';
-import { getResources, resourceToCard } from '@/lib/data/resources';
-import { search } from '@/lib/data/search';
-import { TOPICS, applyFilters, parseFilters, type Listed } from '@/lib/resourceFilters';
+import { ResourceSortSelect } from '@/components/ResourceSortSelect';
+import { PendingResults, ResourcesTransitionProvider } from '@/components/ResourcesTransition';
+import type { Resource } from './types';
+import { getResourcePage } from '@/lib/data/resources';
+import { filtersToQuery, parseFilters } from '@/lib/resourceFilters';
 
-const sortedUnique = (values: string[]) =>
-  [...new Set(values)].sort((a, b) => a.localeCompare(b));
+// Browser tab: "Resources - NEST360" (the layout adds the site name)
+export const metadata: Metadata = { title: 'Resources' };
 
 export default async function ResourcesPage({
   searchParams,
@@ -20,114 +24,132 @@ export default async function ResourcesPage({
   await connection();
 
   const params = await searchParams;
-  const q = typeof params.q === 'string' ? params.q.trim() : '';
-  const sort = typeof params.sort === 'string' ? params.sort : undefined;
+  const filters = parseFilters(params);
+  const q = filters.query;
+  const requestedPage = Number(typeof params.page === 'string' ? params.page : 1);
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
-  let listed: Listed[] = [];
+  let resources: Resource[] = [];
+  let totalDocs = 0;
+  let totalPages = 0;
+  let options: Awaited<ReturnType<typeof getResourcePage>>['options'] = { contentTypes: [], languages: [], tags: [] };
   let failed = false;
 
   try {
-    const [entries, matches] = await Promise.all([
-      // Published resources only (see getResources)
-      getResources(),
-      // The search index covers title, text and tag names. No search term means "don't filter".
-      q ? search({ query: q, collections: ['resources'], limit: 100 }) : null,
-    ]);
-
-    const matchedSlugs = matches ? new Set(matches.map((match) => match.slug)) : null;
-
-    listed = entries
-      // Publications have their own gallery at /publications, so here they only show up in search results
-      .filter((entry) => q || entry.resourceType !== 'publication')
-      .filter((entry) => !matchedSlugs || matchedSlugs.has(entry.slug))
-      .map((entry) => ({
-        resource: resourceToCard(entry),
-        date: entry.publicationDate ?? entry.createdAt,
-      }));
+    // One list of resources and curated collections together: search, filters, sort and the page cover
+    // everything published (see getResourcePage)
+    ({ cards: resources, totalDocs, totalPages, options } = await getResourcePage({ ...filters, page }));
   } catch (error) {
     console.error('Failed to load /resources', error);
     failed = true;
   }
-    // Resources have no audience, so any stale ?audience= in the URL is ignored
-  const filters = { ...parseFilters(params), audiences: [] };
-  // The search index already narrowed by q (including body text), so don't search again here
-  const resources = applyFilters(listed, { ...filters, query: '' });
-    // Offer only tags that some matching resource has, A–Z. Tags named like a topic go under
-  // Topic / Focus; every other tag goes under Content Type, so no tag is left out.
-  const allTags = [...new Set(listed.flatMap(({ resource }) => resource.tags ?? []))].sort((a, b) =>
-    a.localeCompare(b),
-  );
-  const isTopic = (tag: string) =>
-    TOPICS.some((topic) => topic.toLowerCase() === tag.toLowerCase());
 
-  const filteredView = Boolean(q) || filters.tags.length > 0 || filters.topics.length > 0;
+  const filteredView =
+    Boolean(q) || [filters.audiences, filters.types, filters.languages, filters.tags].some((ticked) => ticked.length > 0);
+  const hrefFor = (target: number) => {
+    const query = filtersToQuery(filters);
+    if (target === 1) return `/resources${query}`;
+    return `/resources${query}${query ? '&' : '?'}page=${target}`;
+  };
 
+  const count = `${totalDocs} resource${totalDocs === 1 ? '' : 's'}`;
+
+  // The same layout as /publications: a centred title and search box, then the filter sidebar against the
+  // left edge and the results beside it, up to 1440px wide so the cards have room
   return (
-    <main className="min-h-screen bg-nest-neutral-100 pb-16">
-      {/* search header section */}
-      <section className="bg-white py-10 px-4 border-b border-gray-200 text-center">
-        <div className="max-w-4xl mx-auto space-y-4">
-          <h1 className="font-heading text-4xl font-bold text-nest-neutral-900 sm:text-5xl">Resources</h1>
-          <p className="text-gray-600 max-w-2xl mx-auto text-base leading-relaxed">
-            Our resources support clinicians, engineers, and administrators to implement an evidence-based model for sustainable, high-quality hospital-based newborn care in limited-resource settings.
-          </p>
+    <main className="pb-16">
+      {/* Short, like /publications: a title and one line, so the search and results start near the top */}
+      <header className="px-4 pb-6 pt-8 text-center sm:pt-10">
+        <h1 className="font-heading text-3xl font-bold text-nest-blue sm:text-5xl">Resources</h1>
+        <p className="mt-3 text-base text-nest-neutral-900">
+          Tools and training for high-quality newborn care in hospitals.
+        </p>
+      </header>
 
-          {/* Not keyed on q, so it keeps focus and the cursor while you type */}
-          <ResourceSearchBox initialQuery={q} />
-        </div>
-      </section>
+      {/* One shared loading state: whichever control changes the results, the results show they're updating */}
+      <ResourcesTransitionProvider>
+        {/* Not keyed on q, so it keeps focus and the cursor while you type */}
+        <ResourceSearchBox initialQuery={q} />
 
-      {/* results section */}
-      {/* 1080px: the width left by the Figma 180px side margins on a 1440px frame */}
-      <div className="max-w-[1080px] mx-auto px-4 py-10 md:flex md:items-start md:gap-8">
-        {/* Rendered once: the sidebar folds itself with its own Expand/Collapse toggle,
-            and FILTER_FORM_ID must only appear once on the page */}
-        <aside className="mb-8 rounded-[10px] border border-gray-200 bg-white md:sticky md:top-6 md:mb-0 md:w-60 md:shrink-0">
-          <ResourceFiltersPanel
-            key={JSON.stringify(filters)}
-            initial={filters}
-            contentTypes={allTags.filter((tag) => !isTopic(tag))}
-            topics={allTags.filter(isTopic)}
-          />
-        </aside>
+        <div className="mx-auto max-w-[1440px] border-t border-gray-200 md:flex md:items-stretch">
+          {/* Rendered once: the sidebar folds itself with its own Expand/Collapse toggle,
+              and FILTER_FORM_ID must only appear once on the page */}
+          <aside className="border-b border-gray-200 md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+            <ResourceFiltersPanel
+              key={JSON.stringify(filters)}
+              initial={filters}
+              contentTypes={options.contentTypes}
+              languages={options.languages}
+              tags={options.tags}
+            />
+          </aside>
 
-        <div className="min-w-0 flex-1 space-y-6">
-          {/* Error state: the data couldn't be loaded, which is different from "nothing matched" */}
-          {failed && (
-            <div role="alert" className="rounded-[10px] border border-red-200 bg-white p-8 text-center">
-              <p className="font-semibold text-red-700">We couldn&apos;t load resources right now.</p>
-              <p className="mt-1 text-sm text-gray-600">Please try again in a moment.</p>
-              <Link
-                href="/resources"
-                className="mt-4 inline-block rounded-[30px] bg-nest-light-blue px-6 py-2 text-sm font-semibold text-nest-blue hover:bg-nest-accent"
-              >
-                Try again
-              </Link>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-4 sm:px-6">
+              <h2 className="text-lg font-medium text-nest-neutral-700 sm:text-xl" aria-live="polite">
+                {failed ? 'Resources' : count}
+                {!failed && q ? <span className="font-normal text-gray-600"> for &ldquo;{q}&rdquo;</span> : null}
+                {!failed && totalPages > 1 && (
+                  <span className="ml-2 text-sm font-normal text-gray-600">
+                    · page {Math.min(page, totalPages)} of {totalPages}
+                  </span>
+                )}
+              </h2>
+              <ResourceSortSelect key={filters.sort} sort={filters.sort} />
             </div>
-          )}
 
-          {/* Empty state */}
-          {!failed && resources.length === 0 && (
-            <p className="rounded-[10px] border border-gray-200 bg-white p-8 text-center text-gray-600">
-              {q
-                ? `No resources match "${q}".`
-                : filteredView
-                  ? 'No resources match these filters.'
-                  : 'No resources have been published yet.'}
-            </p>
-          )}
+            <PendingResults>
+              <div className="px-4 py-6 sm:px-6">
+                {/* Error state: the data couldn't be loaded, which is different from "nothing matched" */}
+                {failed && (
+                  <div role="alert" className="rounded-lg border border-red-200 bg-white p-8 text-center">
+                    <p className="font-semibold text-red-700">We couldn&apos;t load resources right now.</p>
+                    <p className="mt-1 text-sm text-gray-600">Please try again in a moment.</p>
+                    <Link href="/resources" className="mt-2 inline-block text-nest-blue underline">
+                      Try again
+                    </Link>
+                  </div>
+                )}
 
-          {!failed && resources.length > 0 && (
-            <>
-              <p className="text-sm text-gray-600" aria-live="polite">
-                {resources.length} resource{resources.length === 1 ? '' : 's'}
-                {q ? ` matching "${q}"` : ''}
-              </p>
-              <ResourceGrid columns={3} resources={resources} />
-            </>
-          )}
+                {/* Empty state */}
+                {!failed && totalDocs === 0 && (
+                  <div className="rounded-lg border border-gray-200 bg-white p-8 text-center text-gray-600">
+                    <p>
+                      {q
+                        ? `No resources match "${q}".`
+                        : filteredView
+                          ? 'No resources match these filters.'
+                          : 'No resources have been published yet.'}
+                    </p>
+                    {filteredView && (
+                      <Link href="/resources" className="mt-2 inline-block text-nest-blue underline">
+                        Show all resources
+                      </Link>
+                    )}
+                  </div>
+                )}
+
+                {!failed && totalDocs > 0 && (
+                  <>
+                    {resources.length > 0 ? (
+                      <ResourceGrid columns="sidebar" resources={resources} />
+                    ) : (
+                      // A page past the end, e.g. an old link after resources were removed
+                      <p className="rounded-lg border border-gray-200 bg-white p-8 text-center text-gray-600">
+                        This page is past the end of the results.{' '}
+                        <Link href={hrefFor(1)} className="text-nest-blue underline">
+                          Go to page 1
+                        </Link>
+                      </p>
+                    )}
+                    <Pagination page={page} totalPages={totalPages} hrefFor={hrefFor} />
+                  </>
+                )}
+              </div>
+            </PendingResults>
+          </div>
         </div>
-      </div>
+      </ResourcesTransitionProvider>
     </main>
   );
 }

@@ -6,6 +6,9 @@ import { ResourceCard, type ResourceCardProps } from './ResourceCard';
 const COLUMNS = {
   3: 'md:grid-cols-3',
   4: 'md:grid-cols-4',
+  // Beside the /resources filter sidebar, which takes 256px from md up: two columns until the screen is
+  // wide enough for three cards of a comfortable width
+  sidebar: 'xl:grid-cols-3',
 };
 
 interface ResourceGridProps {
@@ -15,6 +18,7 @@ interface ResourceGridProps {
 }
 
 // A titled section of resource cards: one column on phones, two on small screens, then `columns` from md up
+// ("sidebar": three from xl up)
 export function ResourceGrid({ title, resources, columns = 4 }: ResourceGridProps) {
   if (!resources.length) return null;
 

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { NEST_COUNTRIES, AFRICA_MAP_VIEWBOX, NestCountry } from '@/lib/data/countries';
+import { NEST_COUNTRIES, NestCountry } from '@/lib/data/countries';
 
 interface InteractiveCountryMapProps {
   countries?: NestCountry[];
@@ -17,14 +17,16 @@ export default function InteractiveCountryMap({
   const selectedCountry =
     countries.find((c) => c.code === selectedCode) ?? countries[0];
 
-  useEffect(() => {
+  // Choosing another country closes the open video, which belongs to the previous one
+  const selectCountry = (code: string) => {
+    setSelectedCode(code);
     setIsVideoOpen(false);
-  }, [selectedCode]);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent, code: string) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      setSelectedCode(code);
+      selectCountry(code);
     }
   };
 
@@ -56,7 +58,7 @@ export default function InteractiveCountryMap({
               key={country.code}
               role="tab"
               aria-selected={isSelected}
-              onClick={() => setSelectedCode(country.code)}
+              onClick={() => selectCountry(country.code)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 ${
                 isSelected
                   ? 'bg-teal-700 text-white shadow-sm'
@@ -98,7 +100,7 @@ export default function InteractiveCountryMap({
                   tabIndex={0}
                   aria-label={`Select ${country.name}`}
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedCode(country.code)}
+                  onClick={() => selectCountry(country.code)}
                   onKeyDown={(e) => handleKeyDown(e, country.code)}
                   className="cursor-pointer focus:outline-none group"
                 >

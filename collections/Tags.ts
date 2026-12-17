@@ -1,9 +1,15 @@
 import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
+import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 export const Tags: CollectionConfig = {
   slug: 'tags',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
+    group: adminGroups.tagging,
+    listSearchableFields: ['name', 'slug'], // what the list's search box looks in
     useAsTitle: 'name',
     defaultColumns: ['name', 'usedFor'],
   },
@@ -43,15 +49,7 @@ export const Tags: CollectionConfig = {
         description: 'Used in URLs. Filled in from the name if left blank.',
       },
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.name
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('name')],
       },
     },
   ],

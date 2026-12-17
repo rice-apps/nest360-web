@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { TECHNOLOGY_CATEGORIES } from "@/lib/technologyCategories";
 import type { Media, Technology } from "@/payload-types";
+import { canPreviewDrafts } from "@/lib/draftAccess";
 
 // One technology page by slug, e.g. "syringe-pump". Same query shape as getProjectBySlug (lib/data/projects.ts):
 // depth 3 fills in each group's resources, their files and tags, each file's preview image, and the product
@@ -13,12 +14,16 @@ import type { Media, Technology } from "@/payload-types";
 // cache: the page and its metadata both ask for the same technology, so look it up once per request
 export const getTechnologyBySlug = cache(async (slug: string): Promise<Technology | null> => {
   const payload = await getPayload({ config });
+  // In preview (staff only, checked by canPreviewDrafts): the latest draft, and linked resources whether
+  // published or not. Otherwise the published version and only published resources.
+  const draft = await canPreviewDrafts(payload);
   const { docs } = await payload.find({
     collection: "technologies",
     where: { slug: { equals: slug } },
     depth: 3,
     limit: 1,
-    overrideAccess: false,
+    draft,
+    overrideAccess: draft,
     // Only the fields the page reads from each linked document
     populate: {
       resources: {

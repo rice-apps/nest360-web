@@ -1,7 +1,10 @@
 import Image from 'next/image';
 import React from 'react';
 
-import type { Document, Media, Resource, Tag } from '@/payload-types';
+import { ResourceIconTile } from '@/components/ResourceIcon';
+import { LANGUAGES } from '@/lib/languages';
+import { resourceIcon } from '@/lib/resourceIcons';
+import type { ContentType, Document, Media, Resource, Tag } from '@/payload-types';
 
 // The list of resources on a project page (/resources/<slug>) and a technology page (/technology/<slug>):
 // one row per resource, with its preview, a NEW badge and View / Download / Open buttons, split into
@@ -19,13 +22,6 @@ type GroupRows = {
   description?: string | null;
   resources: { resource: number | Resource; isNew?: boolean | null }[];
 }[];
-
-const LANGUAGES: Record<Item['language'], string> = {
-  en: 'English',
-  fr: 'French',
-  pt: 'Portuguese',
-  sw: 'Swahili',
-};
 
 // Relationships are IDs until populated; the pages query with enough depth to populate them
 export function populated<T extends object>(value: number | T | null | undefined): T | null {
@@ -89,6 +85,8 @@ function ItemRow({ item, previewSize }: { item: Item; previewSize: PreviewSize }
           alt={preview.alt}
           width={preview.width ?? 90}
           height={preview.height ?? 127}
+          // Shown 240px or 90px wide: without sizes, phones download the full-size preview for each one
+          sizes={previewSize === 'large' ? '240px' : '90px'}
           className={`h-auto shrink-0 rounded border border-gray-200 ${previewSize === 'large' ? 'w-60 shadow-sm' : 'w-[90px]'}`}
         />
       )}
@@ -174,7 +172,7 @@ export function FileSections({ items, previewSize, small }: { items: Item[]; pre
 
 // A grid of resource tiles, as in the tabs on nest360.org's technology pages: a large preview with the
 // resource's title as a link underneath, each tile in a thin border (overlapped by 1px so neighbours share a line). Links and videos have no file to make a
-// preview from, so they show their own thumbnail if one is set, else a plain box naming what they are.
+// preview from, so they show their own thumbnail if one is set, else the icon for their kind of resource.
 export function ResourceTiles({ items }: { items: Item[] }) {
   const tiles = items
     .map((item) => ({ item, link: itemLink(item) }))
@@ -184,6 +182,11 @@ export function ResourceTiles({ items }: { items: Item[] }) {
     <ul className="grid grid-cols-1 pl-px pt-px sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(({ item, link }, index) => {
         const preview = populated<Media>(item.thumbnail) ?? filePreview(item);
+        const icon = resourceIcon({
+          resourceType: item.resourceType,
+          contentType: populated<ContentType>(item.contentType),
+          mimeType: fileOf(item)?.mimeType,
+        });
         const external = link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
         const kind = [link.details ?? 'Document', item.language !== 'en' && LANGUAGES[item.language]]
           .filter(Boolean)
@@ -202,12 +205,15 @@ export function ResourceTiles({ items }: { items: Item[] }) {
                   alt=""
                   width={preview.width ?? 300}
                   height={preview.height ?? 400}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" // the grid's column width
                   className="mx-auto h-72 w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-105"
                 />
               ) : (
-                <span className="flex h-72 items-center justify-center bg-nest-neutral-100 text-sm font-medium text-gray-500 transition-colors duration-300 group-hover:bg-[#41B6C4]/10 group-hover:text-[#3298a4]">
-                  {link.details ?? 'Document'}
-                </span>
+                <ResourceIconTile
+                  name={icon.name}
+                  label={icon.label}
+                  className="h-72 transition-colors duration-300 group-hover:text-[#3298a4]"
+                />
               )}
             </a>
             <div className="mt-4">

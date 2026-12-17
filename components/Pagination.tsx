@@ -21,7 +21,8 @@ interface PaginationProps {
   totalPages: number;
   // The link for each page, so pages work without JavaScript and can be opened in a new tab
   hrefFor: (page: number) => string;
-  onChange: (page: number) => void;
+  // Optional: without it each page is an ordinary link (as on the server-rendered /resources)
+  onChange?: (page: number) => void;
 }
 
 // ‹ 1 2 3 4 › under the cards (Figma). Shown only when there is more than one page.
@@ -33,10 +34,13 @@ export function Pagination({ page, totalPages, hrefFor, onChange }: PaginationPr
       href={hrefFor(target)}
       aria-label={ariaLabel}
       aria-current={current ? 'page' : undefined}
-      onClick={(event) => {
-        event.preventDefault();
-        onChange(target);
-      }}
+      onClick={
+        onChange &&
+        ((event) => {
+          event.preventDefault();
+          onChange(target);
+        })
+      }
       className={`${BOX} ${
         current
           ? 'border-nest-blue bg-nest-blue text-white'

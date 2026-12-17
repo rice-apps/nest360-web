@@ -1,23 +1,40 @@
 import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
 
+import { AUDIENCE_OPTIONS } from '../fields/audience'
 import { resourceGroupsField, slugField } from '../fields/resourceGroups'
+import { adminGroups } from '../lib/adminGroups'
+import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
 
 // One resources/project page, shown at /resources/<slug> (app/(frontend)/resources/[slug]/page.tsx),
 // e.g. /resources/clinical-job-aids.
 // The page doesn't hold files: its resourceGroups link to entries in the Resources collection, so the
 // same resource can be on several pages. `layout` picks how they're shown: one plain list (each with its
 // preview) or titled groups. File previews live on Documents, made automatically from each PDF's first page.
+const toPath = (slug: string) => `/resources/${slug}`
+
 export const Projects: CollectionConfig = {
   slug: 'projects',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
+    group: adminGroups.content,
+    listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    // Preview button and the Live Preview pane beside the editor (see lib/preview.ts)
+    preview: previewFor('projects', toPath),
+    livePreview: livePreviewFor('projects', toPath),
+    defaultColumns: ['title', 'category', '_status', 'updatedAt'],
   },
-  // Public can read; creating, editing and deleting require login (Payload's default)
+  // Staff see drafts and published versions; the public only sees published ones
   access: {
     ...staffWrites,
-    read: () => true,
+    read: publishedOrLoggedIn,
+  },
+  // Changes are saved as a draft until published. Autosave is what refreshes the Live Preview pane as you type.
+  versions: {
+    drafts: { autosave: { interval: 800 } },
+    maxPerDoc: 50, // autosave creates many versions; keep the newest 50
   },
   fields: [
     {
@@ -32,16 +49,10 @@ export const Projects: CollectionConfig = {
       type: 'select',
       label: 'Audience',
       required: true,
-      options: [
-        { label: 'Healthcare professionals & BMETs', value: 'healthcare' },
-        { label: 'Innovators & manufacturers', value: 'innovators' },
-        { label: 'Implementors', value: 'implementors' },
-        { label: 'Families', value: 'families' },
-        { label: 'Dashboards', value: 'dashboards' },
-      ],
+      options: [...AUDIENCE_OPTIONS, { label: 'Dashboards', value: 'dashboards' }],
       admin: {
         position: 'sidebar',
-        description: 'The section of the resource library this page’s card appears in.',
+        description: 'Shown as a label on this page’s card in the resource library.',
       },
     },
     {

@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { isDarkColor } from "@/lib/colors";
 import type { Header } from "@/payload-types";
+import { siteLink } from "@/lib/siteLink";
 
 type Props = {
     logo: { url: string; alt: string; width?: number | null; height?: number | null } | null;
@@ -38,7 +39,12 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                             className="h-10 w-auto md:h-12"
                         />
                     ) : (
-                        "NEST360"
+                        // No logo uploaded (Header → Logo): the NEST360 icon beside the name (alt="" since the
+                        // name is right next to it)
+                        <span className="flex items-center gap-2">
+                            <Image src="/nest360-icon.png" alt="" width={28} height={28} priority className="h-7 w-7" />
+                            NEST360
+                        </span>
                     )}
                 </Link>
 
@@ -49,7 +55,7 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                         return (
                         <div key={item.id} className="group relative flex items-center gap-1">
                             {item.url ? (
-                                <Link href={item.url} className="font-medium hover:text-nest-light-blue">{item.label}</Link>
+                                <Link href={siteLink(item.url)} className="font-medium hover:text-nest-light-blue">{item.label}</Link>
                             ) : (
                                 <button type="button" className="font-medium hover:text-nest-light-blue">{item.label}</button>
                             )}
@@ -72,7 +78,7 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                                 <ul className="invisible absolute left-0 top-full z-20 min-w-48 rounded-md bg-white p-2 shadow-lg group-hover:visible group-focus-within:visible">
                                     {item.children.map((child) => (
                                         <li key={child.id}>
-                                            <Link href={child.url} className="block rounded px-3 py-2 hover:bg-nest-neutral-100">
+                                            <Link href={siteLink(child.url)} className="block rounded px-3 py-2 hover:bg-nest-neutral-100">
                                                 {child.label}
                                             </Link>
                                         </li>
@@ -87,7 +93,7 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                 <div className="flex items-center gap-3">
                     {donate && (
                         <Link
-                            href={donate.url}
+                            href={siteLink(donate.url)}
                             style={donateStyle}
                             className="hidden rounded-full bg-nest-yellow px-5 py-2 font-semibold text-nest-blue md:inline-block"
                         >
@@ -116,7 +122,7 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                         {navItems.map((item) => (
                             <li key={item.id} className="py-3">
                                 {item.url ? (
-                                    <Link href={item.url} onClick={close} className="font-semibold">{item.label}</Link>
+                                    <Link href={siteLink(item.url)} onClick={close} className="font-semibold">{item.label}</Link>
                                 ) : (
                                     <span className="font-semibold">{item.label}</span>
                                 )}
@@ -124,7 +130,7 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                                     <ul className="mt-2 space-y-2 pl-4">
                                         {item.children.map((child) => (
                                             <li key={child.id}>
-                                                <Link href={child.url} onClick={close}>{child.label}</Link>
+                                                <Link href={siteLink(child.url)} onClick={close}>{child.label}</Link>
                                             </li>
                                         ))}
                                     </ul>
@@ -134,7 +140,7 @@ export function HeaderNav({ logo, navItems, donate }: Props) {
                     </ul>
                     {donate && (
                         <Link
-                            href={donate.url}
+                            href={siteLink(donate.url)}
                             onClick={close}
                             style={donateStyle}
                             className="mt-4 inline-block rounded-full bg-nest-yellow px-5 py-2 font-semibold"

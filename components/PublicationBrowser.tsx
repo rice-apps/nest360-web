@@ -1,6 +1,6 @@
 'use client';
 
-// The search bar, sort menu and cards on /publications. Like ResourceBrowser: the server page loads every
+// The search bar, sort menu and cards on /publications. The server page loads every
 // publication once, then searching and sorting happen right here, and the URL is kept in step so a search
 // can be shared. Without JavaScript, the form below submits to /publications and the server applies it.
 // Shows PAGE_SIZE publications at a time, with page numbers under the cards when there are more.

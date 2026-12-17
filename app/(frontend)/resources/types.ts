@@ -1,3 +1,5 @@
+import type { ResourceIconName } from '@/lib/resourceIcons';
+
 export type ResourceCategory =
   | 'healthcare'
   | 'innovators'
@@ -21,18 +23,28 @@ export interface Resource {
 
   badgeText?: string;
   image?: ResourceMedia | string;
-  icon?: string;
+  // The picture shown when there's no image (components/ResourceIcon.tsx), and the words under it
+  iconName?: ResourceIconName;
+  iconLabel?: string;
+  // Shown on the card when it isn't English, e.g. "Portuguese"
+  languageLabel?: string;
 
   linkUrl?: string;
+  // True when linkUrl is a page of this app (e.g. /resources/<project>), opened with Next's Link. Otherwise
+  // it's a file or an outside site and gets a plain <a>: Link would prefetch it, downloading whole PDFs.
+  linkIsPage?: boolean;
   opensInNewTab?: boolean; // for files and outside links, rather than pages on this site
-  downloadUrl?: string;
   publishedDate?: string;
-  lastModified?: string; // ISO date of the last change in the admin, shown on the card as "Month Year"
   authorOrOrganization?: string;
   tags?: string[];
 
-  searchText?: string; // extra words the search box matches but the card doesn't show (e.g. a paper's authors and DOI)
+  searchText?: string;
+  // On a project page's card in search results: the resources on it that matched, e.g. a job aid's title
+  matchedTitles?: string[]; // extra words the search box matches but the card doesn't show (e.g. a paper's authors and DOI)
 
+  // What the gallery filters on: audience values (none means everyone), content type slugs and language codes.
+  // A project page has those of the resources it lists, and its own audience.
+  audiences?: string[];
   contentTypes?: string[];
-  topics?: string[];
+  languages?: string[];
 }

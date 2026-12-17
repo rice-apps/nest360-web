@@ -11,18 +11,8 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { Articles } from './collections/Articles'
-import { Authors } from './collections/Authors'
-import { Documents } from './collections/Documents'
-import { Icons } from './collections/Icons'
-import { Media } from './collections/Media'
-import { Pages } from './collections/Pages'
-import { Projects } from './collections/Projects'
-import { Resources } from './collections/Resources'
-import { Tags } from './collections/Tags'
-import { Technologies } from './collections/Technologies'
+import { collections } from './collections'
 import { Users } from './collections/Users'
-import { Videos } from './collections/Videos'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { searchPluginConfig } from './lib/searchIndex'
@@ -65,9 +55,37 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    // NEST360's logo and icon in place of Payload's (the files are in public/)
+    components: {
+      graphics: {
+        Logo: '/components/admin/Logo#Logo',
+        Icon: '/components/admin/Icon#Icon',
+      },
+    },
+    meta: {
+      // Admin browser tabs read e.g. "Dashboard - NEST360" instead of "Dashboard - Payload"
+      titleSuffix: ' - NEST360',
+      // The browser-tab icon, the same one the site uses
+      icons: [{ rel: 'icon', type: 'image/png', url: '/nest360-icon.png' }],
+    },
   },
-  collections: [Users, Media, Icons, Documents, Videos, Tags, Articles, Authors, Resources, Projects, Technologies, Pages],
+  collections,
   globals: [Header, Footer],
+  // Neither the site nor the admin uses GraphQL (both use the Local and REST APIs), so it is switched off
+  // rather than left as an extra way into the data (https://payloadcms.com/docs/production/preventing-abuse)
+  graphQL: { disable: true },
+  // The admin's login cookie is only accepted from these sites (https://payloadcms.com/docs/authentication/cookies#csrf-attacks).
+  // On Vercel: the production address and this deployment's own addresses (so preview deployments work).
+  // Locally the list is empty, which Payload treats as "no check", so any port or LAN address works.
+  // Not serverURL: Payload would then make upload URLs absolute, which next.config.ts's image patterns don't allow.
+  csrf: process.env.VERCEL
+    ? [
+        'https://nest360-web.vercel.app',
+        ...[process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_URL]
+          .filter(Boolean)
+          .map((host) => `https://${host}`),
+      ]
+    : [],
   editor: lexicalEditor(),
   // Development falls back to a fixed secret so a fresh clone runs without a .env; production must set one
   secret: process.env.PAYLOAD_SECRET || (isProduction ? '' : 'nest360-local-development-only'),
@@ -79,7 +97,9 @@ export default buildConfig({
     ? postgresAdapter({
         push: false,
         pool: {
-          connectionString: databaseUrl,
+          // pg treats sslmode=prefer/require/verify-ca as verify-full today but warns that pg v9 will weaken
+          // them to libpq's meaning. Spelling out verify-full keeps today's checks and silences the warning.
+          connectionString: databaseUrl!.replace(/([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/, '$1verify-full'),
           // RDS requires SSL with Amazon's CA; local Postgres doesn't
           ssl:
             process.env.DATABASE_SSL === 'true'

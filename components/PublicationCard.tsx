@@ -2,11 +2,11 @@ import Image from 'next/image';
 import React from 'react';
 
 import type { Resource } from '@/app/(frontend)/resources/types';
+import { formatMonthYear } from '@/lib/dates';
 import { tagColor } from '@/lib/tagColors';
 
-function formatMonthYear(date: string) {
-  return new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-}
+import { ResourceIcon } from './ResourceIcon';
+
 
 // One card in the Research Publications gallery (Figma): picture on the left; tags, title, summary and
 // date on the right. The whole card opens the paper's file or outside link in a new tab.
@@ -25,8 +25,9 @@ export function PublicationCard({ title, description, image, tags, publishedDate
         />
       )}
 
-      {/* The thumbnail or PDF preview; without one, the navy-to-mint block from the design */}
-      <div className="relative aspect-[11/10] w-full shrink-0 overflow-hidden bg-linear-to-b from-nest-blue from-30% to-[#d9fbf8] sm:w-[38%]">
+      {/* The thumbnail or PDF preview; without one, the navy-to-mint block from the design with the publication icon */}
+      <div className="relative flex aspect-[11/10] w-full shrink-0 items-center justify-center overflow-hidden bg-linear-to-b from-nest-blue from-30% to-[#d9fbf8] text-white sm:w-[38%]">
+        {!picture && <ResourceIcon name="publication" className="h-14 w-14" />}
         {picture && (
           <Image
             src={picture.url}

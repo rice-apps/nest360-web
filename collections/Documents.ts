@@ -4,6 +4,7 @@ import path from 'path'
 import { type CollectionBeforeChangeHook, type CollectionConfig, isolateObjectProperty } from 'payload'
 
 import { renderPdfPreview } from '../lib/pdfPreview'
+import { adminGroups } from '../lib/adminGroups'
 
 const idOf = (value: unknown) => (value && typeof value === 'object' && 'id' in value ? value.id : value)
 
@@ -42,7 +43,12 @@ const generatePdfPreview: CollectionBeforeChangeHook = async ({ data, originalDo
 // Downloadable files such as job aids, care modules, guides, templates and data tools
 export const Documents: CollectionConfig = {
   slug: 'documents',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
+    group: adminGroups.files,
+    defaultColumns: ['filename', 'documentType', 'updatedAt'],
+    listSearchableFields: ['filename'], // what the list's search box looks in
     useAsTitle: 'filename',
   },
   // Public can read; creating, editing and deleting require login (Payload's default)
@@ -57,6 +63,7 @@ export const Documents: CollectionConfig = {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
       'application/vnd.openxmlformats-officedocument.presentationml.presentation', // .pptx
+      'text/csv', // data dictionaries, e.g. the Health Facility Assessment's
     ],
   },
   hooks: {

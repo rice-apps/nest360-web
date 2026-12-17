@@ -2,6 +2,9 @@ import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig, FieldHook } from 'payload'
 
 import { publishedOrLoggedIn } from '../lib/preview'
+import { audienceField } from '../fields/audience'
+import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 type Sibling = { resourceType?: string } | undefined
 
@@ -31,10 +34,13 @@ const dropRepeatedJoins: FieldHook = ({ value }) => {
 // resource can appear on several pages, and editing it here updates every page that shows it.
 export const Resources: CollectionConfig = {
   slug: 'resources',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
+    group: adminGroups.content,
+    listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
-    defaultColumns: ['title', 'resourceType', 'language', 'updatedAt'],
-    group: 'Content',
+    defaultColumns: ['title', 'contentType', 'resourceType', 'language', 'updatedAt'],
     description: 'Individual searchable documents, videos, links, and publications.',
   },
   // Staff see drafts and published resources; the public only sees published ones
@@ -67,15 +73,7 @@ export const Resources: CollectionConfig = {
         description: 'Used in URLs. Filled in from the title if left blank.',
       },
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.title
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('title')],
       },
     },
     {
@@ -162,6 +160,18 @@ export const Resources: CollectionConfig = {
         { label: 'Swahili', value: 'sw' },
       ],
     },
+    {
+      name: 'contentType',
+      type: 'relationship',
+      relationTo: 'content-types',
+      label: 'Content type',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'What kind of resource it is, e.g. "Job Aids". The resource library filters by it.',
+      },
+    },
+    audienceField,
     {
       name: 'tags',
       type: 'relationship',

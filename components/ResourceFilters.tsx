@@ -4,16 +4,37 @@
 // happens on change (e.g. updating the URL with router.replace). Without JavaScript the form
 // still works as a plain GET form to /resources.
 
-import React from 'react';
-import { FILTER_FORM_ID } from '@/lib/resourceFilters';
+import React, { useEffect, useState } from 'react';
+import { FILTER_FORM_ID, type FilterOption } from '@/lib/resourceFilters';
 
-export type FilterGroup = 'audiences' | 'tags' | 'topics';
+export type FilterGroup = 'audiences' | 'types' | 'languages' | 'tags';
+
+// Each group's title, its name in the URL (/resources?type=job-aids&tag=Malawi), and whether it starts open.
+// A closed group opens when one of its boxes is ticked, so a ticked filter is never hidden.
+const GROUPS: { group: FilterGroup; title: string; name: string; open: boolean }[] = [
+  { group: 'audiences', title: 'Filter by User Type', name: 'audience', open: true },
+  { group: 'types', title: 'Filter by Content Type', name: 'type', open: true },
+  { group: 'languages', title: 'Filter by Language', name: 'language', open: false },
+  { group: 'tags', title: 'Filter by Tag', name: 'tag', open: false },
+];
+
+// What the visitor opened or closed, kept for the visit. The sidebar is drawn again after every filter change
+// (ResourceFiltersPanel is keyed on the filters), which would otherwise undo it.
+const remembered: { sidebar?: boolean; groups: Partial<Record<FilterGroup, boolean>> } = { groups: {} };
+
+// A <details> that starts as given, or as the visitor last left it
+function useRememberedOpen(initial: boolean, read: () => boolean | undefined, write: (open: boolean) => void) {
+  const [open, setOpen] = useState(() => read() ?? initial);
+  const onToggle = (event: React.SyntheticEvent<HTMLDetailsElement>) => {
+    write(event.currentTarget.open);
+    setOpen(event.currentTarget.open);
+  };
+  return { open, setOpen, onToggle };
+}
 
 interface ResourceFiltersProps {
-  // Leave empty to hide the User Type group
-  userTypes: { value: string; label: string }[];
-  contentTypes: readonly string[];
-  topics: readonly string[];
+  // The choices in each group; a group with none is left out
+  options: Record<FilterGroup, FilterOption[]>;
   selected: Record<FilterGroup, string[]>;
   onToggle: (group: FilterGroup, value: string) => void;
   onSubmit: () => void;
@@ -23,6 +44,9 @@ interface ResourceFiltersProps {
   // True while the results are reloading
   isPending?: boolean;
 }
+
+// From this width (Tailwind's md) the sidebar sits beside the results rather than above them
+const SIDE_BY_SIDE = '(min-width: 768px)';
 
 function Option({
   name,
@@ -53,14 +77,23 @@ function Option({
 }
 
 function Group({
+  group,
   title,
+  open: startOpen,
   children,
 }: {
+  group: FilterGroup;
   title: string;
+  open: boolean;
   children: React.ReactNode;
 }) {
+  const { open, onToggle } = useRememberedOpen(
+    startOpen,
+    () => remembered.groups[group],
+    (value) => { remembered.groups[group] = value; },
+  );
   return (
-    <details open className="group border-b border-gray-200">
+    <details open={open} onToggle={onToggle} className="group border-b border-gray-200">
       <summary className="flex cursor-pointer list-none items-center justify-between border-b border-gray-200 px-4 py-3 text-sm font-semibold text-nest-neutral-900 group-[:not([open])]:border-b-0 [&::-webkit-details-marker]:hidden">
         {title}
         <svg
@@ -88,9 +121,7 @@ function Group({
 }
 
 export function ResourceFilters({
-  userTypes,
-  contentTypes,
-  topics,
+  options,
   selected,
   onToggle,
   onSubmit,
@@ -98,6 +129,17 @@ export function ResourceFilters({
   q,
   isPending = false,
 }: ResourceFiltersProps) {
+  // The sidebar starts closed, as it stays on small screens, where it would push the results down. On wider
+  // ones it opens once loaded: it has its own column there, so nothing moves.
+  const sidebar = useRememberedOpen(
+    false,
+    () => remembered.sidebar,
+    (value) => { remembered.sidebar = value; },
+  );
+  const { setOpen } = sidebar;
+  useEffect(() => {
+    if (remembered.sidebar === undefined && window.matchMedia(SIDE_BY_SIDE).matches) setOpen(true);
+  }, [setOpen]);
   return (
     <form
       id={FILTER_FORM_ID}
@@ -112,7 +154,7 @@ export function ResourceFilters({
       {/* Only used by the no-JavaScript fallback, so a plain GET keeps the search term */}
       {q ? <input type="hidden" name="q" value={q} /> : null}
 
-      <details open className="group/sidebar">
+      <details open={sidebar.open} onToggle={sidebar.onToggle} className="group/sidebar">
         <summary className="flex cursor-pointer list-none items-center justify-between border-b border-gray-200 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <h2 className="text-sm font-semibold text-nest-neutral-900">
             Filters
@@ -138,50 +180,20 @@ export function ResourceFilters({
           </span>
         </summary>
 
-        {userTypes.length > 0 && (
-          <Group title="Filter by User Type">
-            {userTypes.map(({ value, label }) => (
+        {GROUPS.filter(({ group }) => options[group].length > 0).map(({ group, title, name, open }) => (
+          <Group key={group} group={group} title={title} open={open || selected[group].length > 0}>
+            {options[group].map(({ value, label }) => (
               <Option
                 key={value}
-                name="audience"
+                name={name}
                 value={value}
                 label={label}
-                checked={selected.audiences.includes(value)}
-                onChange={() => onToggle('audiences', value)}
+                checked={selected[group].includes(value)}
+                onChange={() => onToggle(group, value)}
               />
             ))}
           </Group>
-        )}
-
-        {contentTypes.length > 0 && (
-          <Group title="Filter by Content Type">
-            {contentTypes.map((tag) => (
-              <Option
-                key={tag}
-                name="tag"
-                value={tag}
-                label={tag}
-                checked={selected.tags.includes(tag)}
-                onChange={() => onToggle('tags', tag)}
-              />
-            ))}
-          </Group>
-        )}
-
-        {topics.length > 0 && (
-          <Group title="Filter by Topic / Focus">
-            {topics.map((topic) => (
-              <Option
-                key={topic}
-                name="topic"
-                value={topic}
-                label={topic}
-                checked={selected.topics.includes(topic)}
-                onChange={() => onToggle('topics', topic)}
-              />
-            ))}
-          </Group>
-        )}
+        ))}
 
         <div className="px-4 py-5">
           <button

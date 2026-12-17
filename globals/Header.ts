@@ -2,10 +2,13 @@ import { backgroundColor } from '../fields/backgroundColor'
 import { approvedStaff } from '../lib/staffAccess'
 import type { GlobalConfig } from 'payload'
 import { revalidateLayout } from './hooks/revalidateLayout'
+import { donateUrl } from '../fields/donateUrl'
+import { adminGroups } from '../lib/adminGroups'
 
 // Site-wide header shown on every public page. Edited once under Globals → Header in the admin.
 export const Header: GlobalConfig = {
   slug: 'header',
+  admin: { group: adminGroups.site },
   access: {
     update: approvedStaff,
     read: () => true, // the public site needs to read it
@@ -58,10 +61,7 @@ export const Header: GlobalConfig = {
           type: 'text',
           defaultValue: 'Donate',
         },
-        {
-          name: 'url',
-          type: 'text',
-        },
+        donateUrl,
         {
           // Same color picker and brand palette as the page blocks. Blank keeps the default yellow.
           ...backgroundColor,

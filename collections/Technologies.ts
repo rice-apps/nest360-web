@@ -3,6 +3,8 @@ import type { CollectionConfig } from 'payload'
 import { resourceGroupsField, slugField } from '../fields/resourceGroups'
 import { staffWrites } from '../lib/staffAccess'
 import { TECHNOLOGY_CATEGORIES } from '../lib/technologyCategories'
+import { adminGroups } from '../lib/adminGroups'
+import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
 
 const httpsUrl = (value: unknown) =>
   !value || (typeof value === 'string' && /^https?:\/\//.test(value)) ? true : 'Enter a full web address, starting with https://'
@@ -13,18 +15,31 @@ const httpsUrl = (value: unknown) =>
 // entries in the Resources collection, so a training video or clinical module is saved once and can be listed
 // on both a technology page and a project page. What it adds is the device information and the list of
 // qualified products, each with its regulatory and power details.
+const toPath = (slug: string) => `/technology/${slug}`
+
 export const Technologies: CollectionConfig = {
   slug: 'technologies',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
+    group: adminGroups.content,
+    listSearchableFields: ['title', 'slug'], // what the list's search box looks in
     useAsTitle: 'title',
-    defaultColumns: ['title', 'categoryOfCare', 'updatedAt'],
-    group: 'Content',
+    // Preview button and the Live Preview pane beside the editor (see lib/preview.ts)
+    preview: previewFor('technologies', toPath),
+    livePreview: livePreviewFor('technologies', toPath),
+    defaultColumns: ['title', 'categoryOfCare', '_status', 'updatedAt'],
     description: 'NEST360 Qualified Technologies, shown in the gallery at /technology.',
   },
-  // Public can read; only approved staff can create, edit and delete
+  // Staff see drafts and published versions; the public only sees published ones
   access: {
     ...staffWrites,
-    read: () => true,
+    read: publishedOrLoggedIn,
+  },
+  // Changes are saved as a draft until published. Autosave is what refreshes the Live Preview pane as you type.
+  versions: {
+    drafts: { autosave: { interval: 800 } },
+    maxPerDoc: 50, // autosave creates many versions; keep the newest 50
   },
   fields: [
     {

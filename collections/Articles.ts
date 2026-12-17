@@ -3,12 +3,17 @@ import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
 
 import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
+import { tidySlug } from '../fields/slug'
+import { adminGroups } from '../lib/adminGroups'
 
 const toPath = (slug: string) => `/stories/${slug}`
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
+  // Deleting moves to the trash; administrators can restore or delete permanently (lib/staffAccess.ts)
+  trash: true,
   admin: {
+    group: adminGroups.content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedDate', '_status'],
     preview: previewFor('articles', toPath),
@@ -47,15 +52,7 @@ fields: [
       },
       
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.title
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('title')],
       },
     },
     {

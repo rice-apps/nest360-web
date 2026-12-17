@@ -81,6 +81,34 @@ try {
     collection: 'tags', data: { name: 'Unapproved', slug: 'unapproved', usedFor: 'files' },
     user: pending, overrideAccess: false,
   }))
+  // Trash (https://payloadcms.com/docs/trash/overview): editors move content to the trash and restore it;
+  // only administrators delete permanently.
+  const binned = await payload.create({
+    collection: 'tags', data: { name: 'Old topic', slug: 'old-topic', usedFor: 'files' }, user: editor, overrideAccess: false,
+  })
+  await assert.rejects(payload.delete({ collection: 'tags', id: binned.id, user: editor, overrideAccess: false }),
+    'Editors cannot skip the trash')
+  await assert.rejects(payload.update({
+    collection: 'tags', id: binned.id, data: { deletedAt: new Date().toISOString() }, user: pending, overrideAccess: false,
+  }), 'Pending accounts cannot trash content')
+  await payload.update({
+    collection: 'tags', id: binned.id, data: { deletedAt: new Date().toISOString() }, user: editor, overrideAccess: false,
+  })
+  const publicTags = await payload.find({ collection: 'tags', overrideAccess: false })
+  assert.ok(!publicTags.docs.some((t) => t.id === binned.id), 'Trashed content is hidden from the site')
+  await assert.rejects(payload.delete({ collection: 'tags', id: binned.id, trash: true, user: editor, overrideAccess: false }),
+    'Editors cannot empty the trash')
+  const restored = await payload.update({
+    collection: 'tags', id: binned.id, data: { deletedAt: null }, trash: true, user: editor, overrideAccess: false,
+  })
+  assert.equal(restored.deletedAt ?? null, null, 'Editors can restore from the trash')
+  await payload.update({
+    collection: 'tags', id: binned.id, data: { deletedAt: new Date().toISOString() }, user: editor, overrideAccess: false,
+  })
+  await payload.delete({ collection: 'tags', id: binned.id, trash: true, user: admin, overrideAccess: false })
+  assert.equal((await payload.count({ collection: 'tags', trash: true, where: { id: { equals: binned.id } } })).totalDocs, 0,
+    'Administrators can delete permanently')
+
   await payload.update({
     collection: 'users', id: editor.id, data: { role: 'pending' }, user: admin, overrideAccess: false,
   })
@@ -96,7 +124,7 @@ try {
   })
   assert.ok((await payload.login({ collection: 'users', data: { email: editor.email, password } })).token)
   await payload.delete({ collection: 'users', id: pending.id, user: admin, overrideAccess: false })
-  console.log('PASS: first registration, public/editor account creation, login approval, self-promotion, profile isolation, content permissions, revocation and administrator management.')
+  console.log('PASS: first registration, public/editor account creation, login approval, self-promotion, profile isolation, content permissions, trash (editors trash and restore, only administrators delete permanently), revocation and administrator management.')
 } finally {
   await payload.destroy()
   await rm(directory, { recursive: true, force: true })

@@ -1,10 +1,13 @@
 import { APIError, type CollectionConfig } from 'payload'
 
 import { administratorOrSelf, administrators, isAdministrator, isApprovedStaff } from '../lib/staffAccess'
+import { adminGroups } from '../lib/adminGroups'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
+    group: adminGroups.admin,
+    listSearchableFields: ['name', 'email'], // what the list's search box looks in
     useAsTitle: 'email',
     defaultColumns: ['name', 'email', 'role'],
     description: 'Administrators create approved staff accounts. Public registration is disabled.',
@@ -51,7 +54,7 @@ export const Users: CollectionConfig = {
         update: ({ req }) => isAdministrator(req.user) || req.context.staffBootstrap === true,
       },
       admin: {
-        description: 'Editors manage content. Administrators also manage staff accounts. Pending accounts have no staff access.',
+        description: 'Editors manage all site content and can move items to the trash. Administrators can also delete permanently and manage staff accounts. Pending accounts have no staff access.',
       },
     },
   ],

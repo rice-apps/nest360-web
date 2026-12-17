@@ -13,6 +13,12 @@ import * as migration_20261121_194459 from './20261121_194459';
 import * as migration_20261121_195605_footer_design from './20261121_195605_footer_design';
 import * as migration_20261121_205557_add_technologies from './20261121_205557_add_technologies';
 import * as migration_20261205_181550_add_storage_prefix from './20261205_181550_add_storage_prefix';
+import * as migration_20261216_233005_payload_3_97_fk_names from './20261216_233005_payload_3_97_fk_names';
+import * as migration_20261217_001343_trash from './20261217_001343_trash';
+import * as migration_20261217_003447_drafts_projects_technologies from './20261217_003447_drafts_projects_technologies';
+import * as migration_20261217_020000_donate_link from './20261217_020000_donate_link';
+import * as migration_20261217_044752_content_types_and_audience from './20261217_044752_content_types_and_audience';
+import * as migration_20261217_050000_starting_content_types from './20261217_050000_starting_content_types';
 
 export const migrations = [
   {
@@ -88,6 +94,36 @@ export const migrations = [
   {
     up: migration_20261205_181550_add_storage_prefix.up,
     down: migration_20261205_181550_add_storage_prefix.down,
-    name: '20261205_181550_add_storage_prefix'
+    name: '20261205_181550_add_storage_prefix',
+  },
+  {
+    up: migration_20261216_233005_payload_3_97_fk_names.up,
+    down: migration_20261216_233005_payload_3_97_fk_names.down,
+    name: '20261216_233005_payload_3_97_fk_names',
+  },
+  {
+    up: migration_20261217_001343_trash.up,
+    down: migration_20261217_001343_trash.down,
+    name: '20261217_001343_trash',
+  },
+  {
+    up: migration_20261217_003447_drafts_projects_technologies.up,
+    down: migration_20261217_003447_drafts_projects_technologies.down,
+    name: '20261217_003447_drafts_projects_technologies',
+  },
+  {
+    up: migration_20261217_020000_donate_link.up,
+    down: migration_20261217_020000_donate_link.down,
+    name: '20261217_020000_donate_link',
+  },
+  {
+    up: migration_20261217_044752_content_types_and_audience.up,
+    down: migration_20261217_044752_content_types_and_audience.down,
+    name: '20261217_044752_content_types_and_audience',
+  },
+  {
+    up: migration_20261217_050000_starting_content_types.up,
+    down: migration_20261217_050000_starting_content_types.down,
+    name: '20261217_050000_starting_content_types',
   },
 ];
