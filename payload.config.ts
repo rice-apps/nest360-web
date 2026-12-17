@@ -11,18 +11,8 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { Articles } from './collections/Articles'
-import { Authors } from './collections/Authors'
-import { Documents } from './collections/Documents'
-import { Icons } from './collections/Icons'
-import { Media } from './collections/Media'
-import { Pages } from './collections/Pages'
-import { Projects } from './collections/Projects'
-import { Resources } from './collections/Resources'
-import { Tags } from './collections/Tags'
-import { Technologies } from './collections/Technologies'
+import { collections } from './collections'
 import { Users } from './collections/Users'
-import { Videos } from './collections/Videos'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { searchPluginConfig } from './lib/searchIndex'
@@ -66,7 +56,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Icons, Documents, Videos, Tags, Articles, Authors, Resources, Projects, Technologies, Pages],
+  collections,
   globals: [Header, Footer],
   editor: lexicalEditor(),
   // Development falls back to a fixed secret so a fresh clone runs without a .env; production must set one
