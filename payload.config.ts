@@ -79,7 +79,9 @@ export default buildConfig({
     ? postgresAdapter({
         push: false,
         pool: {
-          connectionString: databaseUrl,
+          // pg treats sslmode=prefer/require/verify-ca as verify-full today but warns that pg v9 will weaken
+          // them to libpq's meaning. Spelling out verify-full keeps today's checks and silences the warning.
+          connectionString: databaseUrl!.replace(/([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/, '$1verify-full'),
           // RDS requires SSL with Amazon's CA; local Postgres doesn't
           ssl:
             process.env.DATABASE_SSL === 'true'
