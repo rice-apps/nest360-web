@@ -1,5 +1,6 @@
 import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
+import { tidySlug } from '../fields/slug'
 
 export const Tags: CollectionConfig = {
   slug: 'tags',
@@ -43,15 +44,7 @@ export const Tags: CollectionConfig = {
         description: 'Used in URLs. Filled in from the name if left blank.',
       },
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.name
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('name')],
       },
     },
   ],

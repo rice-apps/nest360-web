@@ -1,16 +1,9 @@
-import type { ArrayField, FieldHook, TextField } from 'payload'
+import type { ArrayField, TextField } from 'payload'
+
+import { tidySlug } from './slug'
 
 // Fields shared by Projects and Technologies: both are pages that list entries from the Resources collection
 // instead of holding files themselves, so the same resource can appear on several pages.
-
-// Fills the slug in from the title when it's left blank, e.g. "Syringe Pump" -> "syringe-pump"
-const slugFromTitle: FieldHook = ({ value, data }) =>
-  value ||
-  data?.title
-    ?.toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
 
 export const slugField: TextField = {
   name: 'slug',
@@ -20,10 +13,11 @@ export const slugField: TextField = {
   index: true,
   admin: {
     position: 'sidebar',
-    description: 'Used in URLs. Filled in from the title if left blank.',
+    description:
+      'The end of the page’s address, e.g. clinical-modules. Filled in from the title if left blank; capitals, spaces and slashes are tidied when saving.',
   },
   hooks: {
-    beforeValidate: [slugFromTitle],
+    beforeValidate: [tidySlug('title')],
   },
 }
 

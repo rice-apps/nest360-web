@@ -469,7 +469,7 @@ export interface Project {
   id: number;
   title: string;
   /**
-   * Used in URLs. Filled in from the title if left blank.
+   * The end of the page’s address, e.g. clinical-modules. Filled in from the title if left blank; capitals, spaces and slashes are tidied when saving.
    */
   slug: string;
   /**
@@ -546,7 +546,7 @@ export interface Technology {
    */
   title: string;
   /**
-   * Used in URLs. Filled in from the title if left blank.
+   * The end of the page’s address, e.g. clinical-modules. Filled in from the title if left blank; capitals, spaces and slashes are tidied when saving.
    */
   slug: string;
   /**

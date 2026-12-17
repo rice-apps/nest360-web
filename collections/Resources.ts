@@ -2,6 +2,7 @@ import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig, FieldHook } from 'payload'
 
 import { publishedOrLoggedIn } from '../lib/preview'
+import { tidySlug } from '../fields/slug'
 
 type Sibling = { resourceType?: string } | undefined
 
@@ -67,15 +68,7 @@ export const Resources: CollectionConfig = {
         description: 'Used in URLs. Filled in from the title if left blank.',
       },
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.title
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('title')],
       },
     },
     {

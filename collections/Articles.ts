@@ -3,6 +3,7 @@ import { staffWrites } from '../lib/staffAccess'
 import type { CollectionConfig } from 'payload'
 
 import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
+import { tidySlug } from '../fields/slug'
 
 const toPath = (slug: string) => `/stories/${slug}`
 
@@ -47,15 +48,7 @@ fields: [
       },
       
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.title
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('title')],
       },
     },
     {

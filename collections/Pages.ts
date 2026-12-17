@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 
 import { pageBlocks } from '../blocks'
 import { livePreviewFor, previewFor, publishedOrLoggedIn } from '../lib/preview'
+import { tidySlug } from '../fields/slug'
 
 // URLs that already belong to a fixed route, so a page with one of these slugs would never be shown.
 // Add to this list when adding a new folder under app/(frontend)/ or app/(payload)/.
@@ -54,15 +55,7 @@ export const Pages: CollectionConfig = {
         !value || !RESERVED_SLUGS.includes(value) ||
         `"${value}" is already used by another part of the site. Pick a different slug.`,
       hooks: {
-        beforeValidate: [
-          ({ value, data }) =>
-            value ||
-            data?.title
-              ?.toLowerCase()
-              .trim()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/(^-|-$)/g, ''),
-        ],
+        beforeValidate: [tidySlug('title')],
       },
     },
     { name: 'intro', type: 'richText' }, // from resources-search

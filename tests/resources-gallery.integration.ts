@@ -147,6 +147,10 @@ try {
   assert.deepEqual(await collectionTitles({ topics: ['Clinical Care & CPAP'] }), ['Clinical Modules'], 'Filtered by its own tag')
   assert.deepEqual(await collectionTitles({ tags: ['Thermal Care'] }), ['Clinical Modules', 'Device Guides'], "Filtered by its resources' tags")
   assert.deepEqual(await collectionTitles({ query: 'nothingmatchesthis' }), [])
+  // A slug typed with a slash or capitals is tidied into a working address
+  const typed = await project('Well There', '/Well There/', pages.id, 'A page whose slug was typed oddly.')
+  assert.equal(typed.slug, 'well-there')
+  await payload.delete({ collection: 'projects', id: typed.id })
   const cards = (await gallery({ sort: 'az' })).cards.filter((card) => card.id.startsWith('project-'))
   assert.ok(cards.length && cards.every((card) => card.linkIsPage && card.linkUrl?.startsWith('/resources/')), 'Collection cards open their page')
   // One list: counted together, and sorted together rather than collections first
