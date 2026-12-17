@@ -15,6 +15,7 @@ import * as migration_20261121_205557_add_technologies from './20261121_205557_a
 import * as migration_20261205_181550_add_storage_prefix from './20261205_181550_add_storage_prefix';
 import * as migration_20261216_233005_payload_3_97_fk_names from './20261216_233005_payload_3_97_fk_names';
 import * as migration_20261217_001343_trash from './20261217_001343_trash';
+import * as migration_20261217_020000_donate_link from './20261217_020000_donate_link';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261217_001343_trash.up,
     down: migration_20261217_001343_trash.down,
-    name: '20261217_001343_trash'
+    name: '20261217_001343_trash',
+  },
+  {
+    up: migration_20261217_020000_donate_link.up,
+    down: migration_20261217_020000_donate_link.down,
+    name: '20261217_020000_donate_link'
   },
 ];

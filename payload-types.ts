@@ -1413,6 +1413,9 @@ export interface Header {
     | null;
   donate?: {
     label?: string | null;
+    /**
+     * Where the button goes: a full link (e.g. the every.org donation page shown when this is empty) or a page on this site such as /support. Leave empty to hide the button.
+     */
     url?: string | null;
     /**
      * Optional button color. Blank keeps the default yellow. Text turns white on dark colors.
@@ -1431,6 +1434,9 @@ export interface Footer {
   logo?: (number | null) | Media;
   donate?: {
     label?: string | null;
+    /**
+     * Where the button goes: a full link (e.g. the every.org donation page shown when this is empty) or a page on this site such as /support. Leave empty to hide the button.
+     */
     url?: string | null;
     /**
      * Optional button color. Blank keeps the default teal. Text turns white on dark colors.
